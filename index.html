@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Ловец Аирдропов: Frost Festival — PUBG Mini App</title>
+    <!-- Официальный SDK Telegram Mini Apps -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Rajdhani:wght@600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-arctic: #071220;
+            --ice-dark: #0d1d31;
+            --ice-mid: #16304d;
+            --ice-border: #569cd6;
+            --frost-cyan: #67e8f9;
+            --festive-gold: #fbbf24;
+            --festive-red: #ef4444;
+            --aurora-green: #34d399;
+            --text-light: #f0f9ff;
+            --text-muted: #94a3b8;
+            --good-green: #4ade80;
+            --danger-red: #ff453a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: var(--bg-arctic);
+            color: var(--text-light);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            touch-action: none;
+        }
+
+        #app {
+            position: relative;
+            width: 100%;
+            height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at 50% 20%, #102a45 0%, #050d17 85%);
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            max-width: 720px;
+            box-shadow: 0 0 55px rgba(2, 12, 27, 0.95);
+        }
+
+        /* Ледяной тактический HUD в стиле PUBG Frost Festival */
+        #hud {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 720px;
+            padding: calc(10px + env(safe-area-inset-top)) 12px 8px;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        .hud-bar {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(180deg, rgba(22, 48, 77, 0.92) 0%, rgba(11, 25, 43, 0.96) 100%);
+            border: 1.5px solid var(--ice-border);
+            border-bottom: 2px solid #06101c;
+            border-radius: 10px;
+            padding: 6px 10px;
+            box-shadow: 0 6px 22px rgba(2, 10, 22, 0.78), inset 0 1px 0 rgba(186, 230, 253, 0.35);
+            position: relative;
+        }
+
+        /* Декоративные ледяные кристаллы по углам HUD */
+        .hud-bar::before, .hud-bar::after {
+            content: '❄';
+            position: absolute;
+            top: 2px;
+            font-size: 9px;
+            color: rgba(186, 230, 253, 0.65);
+        }
+        .hud-bar::before { left: 5px; }
+        .hud-bar::after { right: 5px; }
+
+        /* Левая секция: зимний шлем, позывной и счёт */
+        .hud-player {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .hud-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #1e3a5f, #0b192c);
+            border: 1.5px solid var(--frost-cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 0 10px rgba(103, 232, 249, 0.25), inset 0 0 8px rgba(0, 0, 0, 0.6);
+        }
+
+        .hud-player-info {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .hud-nick {
+            font-family: 'Oswald', sans-serif;
+            font-size: 12px;
+            letter-spacing: 0.6px;
+            color: #bae6fd;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .hud-score {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 19px;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--festive-gold);
+            text-shadow: 0 1px 6px rgba(251, 191, 36, 0.45);
+        }
+
+        /* Центральная секция: ледяной таймер */
+        .hud-timer-box {
+            background: linear-gradient(180deg, #071322 0%, #0e2239 100%);
+            border: 1.5px solid #7dd3fc;
+            border-radius: 7px;
+            padding: 4px 12px;
+            text-align: center;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85), 0 0 10px rgba(125, 211, 252, 0.2);
+        }
+
+        .hud-timer {
+            font-family: 'Oswald', sans-serif;
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #f0f9ff;
+            line-height: 1.1;
+        }
+
+        .hud-timer.urgent {
+            color: var(--danger-red);
+            animation: urgentBlink 0.55s infinite alternate;
+        }
+
+        /* Правая секция: 3 зимних шлема 3-го уровня как жизни */
+        .hud-helmets {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .life-helmet {
+            width: 26px;
+            height: 26px;
+            filter: drop-shadow(0 0 4px rgba(103, 232, 249, 0.35));
+            transition: transform 0.25s ease, opacity 0.25s ease, filter 0.25s ease;
+        }
+
+        .life-helmet.lost {
+            opacity: 0.22;
+            filter: grayscale(1);
+            transform: scale(0.85);
+        }
+
+        /* Плашка комбо */
+        .hud-subrow {
+            display: flex;
+            justify-content: flex-end;
+            padding-right: 4px;
+        }
+
+        .combo-banner {
+            font-family: 'Oswald', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #fef08a;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 12px rgba(251, 191, 36, 0.65);
+            background: linear-gradient(90deg, rgba(13, 29, 49, 0) 0%, rgba(22, 48, 77, 0.9) 40%, rgba(239, 68, 68, 0.35) 100%);
+            border-right: 3px solid var(--festive-red);
+            padding: 2px 10px 2px 18px;
+            opacity: 0;
+            transform: translateX(10px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .combo-banner.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Оверлейные экраны (Старт и Итоги) */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            margin: auto;
+            width: 100%;
+            max-width: 720px;
+            padding: calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(6, 15, 27, 0.82);
+            backdrop-filter: blur(7px);
+            z-index: 25;
+            overflow: hidden;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .tactical-card {
+            width: 100%;
+            max-width: 450px;
+            max-height: 100%;
+            background: linear-gradient(180deg, rgba(20, 42, 68, 0.96) 0%, rgba(10, 22, 38, 0.98) 100%);
+            border: 1.5px solid var(--ice-border);
+            border-top: 3px solid var(--frost-cyan);
+            border-radius: 12px;
+            padding: 14px 14px 12px;
+            box-shadow: 0 16px 48px rgba(0, 5, 15, 0.9), 0 0 25px rgba(56, 189, 248, 0.15);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .badge-top {
+            align-self: center;
+            background: rgba(103, 232, 249, 0.14);
+            border: 1px solid rgba(103, 232, 249, 0.45);
+            color: var(--frost-cyan);
+            font-family: 'Oswald', sans-serif;
+            font-size: 11px;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            padding: 2px 12px;
+            border-radius: 20px;
+        }
+
+        .game-title {
+            font-family: 'Oswald', sans-serif;
+            font-size: 27px;
+            font-weight: 700;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            line-height: 1.08;
+            color: #ffffff;
+            text-shadow: 0 3px 12px rgba(0, 0, 0, 0.85);
+        }
+
+        .game-title span {
+            color: var(--festive-gold);
+        }
+
+        .game-desc {
+            text-align: center;
+            font-size: 12.5px;
+            color: #cbd5e1;
+            line-height: 1.35;
+        }
+
+        .player-strip {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(4, 12, 22, 0.5);
+            border: 1px solid rgba(125, 211, 252, 0.18);
+            border-radius: 7px;
+            padding: 6px 11px;
+            font-size: 12px;
+        }
+
+        .player-strip strong {
+            color: var(--frost-cyan);
+            font-family: 'Oswald', sans-serif;
+            letter-spacing: 0.5px;
+            font-size: 13.5px;
+        }
+
+        /* Сетка правил лута (Зимний лут и Опасности) */
+        .rules-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .rules-col {
+            background: rgba(6, 15, 27, 0.68);
+            border: 1px solid rgba(125, 211, 252, 0.14);
+            border-radius: 8px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .rules-col.good {
+            border-top: 2px solid var(--good-green);
+        }
+
+        .rules-col.bad {
+            border-top: 2px solid var(--danger-red);
+        }
+
+        .rules-header {
+            font-family: 'Oswald', sans-serif;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            text-align: center;
+            padding-bottom: 3px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .rules-col.good .rules-header { color: var(--good-green); }
+        .rules-col.bad .rules-header { color: #ff6b6b; }
+
+        .rule-entry {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+        }
+
+        .rule-entry canvas {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .rule-meta {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+        }
+
+        .rule-name {
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+
+        .rule-val {
+            font-size: 10.5px;
+            font-weight: 700;
+        }
+
+        .rules-col.good .rule-val { color: var(--festive-gold); }
+        .rules-col.bad .rule-val { color: #ff6b6b; }
+
+        .bad-note {
+            margin-top: auto;
+            font-size: 10px;
+            color: #cbd5e1;
+            line-height: 1.28;
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            padding: 5px 6px;
+            border-radius: 5px;
+        }
+
+        /* Попытки на день */
+        .attempts-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(4, 12, 22, 0.55);
+            border: 1px solid rgba(125, 211, 252, 0.18);
+            border-radius: 7px;
+            padding: 6px 11px;
+            font-size: 12px;
+        }
+
+        .attempts-val {
+            font-family: 'Oswald', sans-serif;
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--festive-gold);
+        }
+
+        /* Праздничная кнопка старта PUBG Frost Festival */
+        .btn-pubg {
+            width: 100%;
+            border: none;
+            border-radius: 7px;
+            padding: 13px 16px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: #08121e;
+            background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+            box-shadow: 0 4px 0 #92400e, 0 8px 22px rgba(245, 158, 11, 0.38);
+            cursor: pointer;
+            transition: transform 0.1s ease, filter 0.15s ease;
+        }
+
+        .btn-pubg:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #92400e, 0 4px 10px rgba(245, 158, 11, 0.25);
+        }
+
+        .btn-pubg:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-tactical-sec {
+            width: 100%;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid var(--ice-border);
+            border-radius: 7px;
+            padding: 9px 14px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 13.5px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #e0f2fe;
+            cursor: pointer;
+        }
+
+        .btn-tactical-sec:active {
+            background: rgba(56, 189, 248, 0.2);
+        }
+
+        /* Незаметная кнопка сброса попыток для разработчика внизу экрана */
+        .dev-reset-btn {
+            position: absolute;
+            bottom: calc(6px + env(safe-area-inset-bottom));
+            right: 10px;
+            background: transparent;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            color: rgba(148, 163, 184, 0.38);
+            font-size: 10px;
+            padding: 2px 7px;
+            border-radius: 4px;
+            cursor: pointer;
+            z-index: 30;
+            transition: color 0.2s, border-color 0.2s;
+        }
+
+        .dev-reset-btn:hover, .dev-reset-btn:active {
+            color: #bae6fd;
+            border-color: rgba(125, 211, 252, 0.5);
+        }
+
+        /* Экран завершения */
+        .summary-panel {
+            background: rgba(5, 14, 26, 0.78);
+            border: 1px solid rgba(103, 232, 249, 0.32);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .summary-label {
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #94a3b8;
+        }
+
+        .summary-score {
+            font-family: 'Oswald', sans-serif;
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--festive-gold);
+            line-height: 1.1;
+            margin: 3px 0;
+        }
+
+        .summary-record {
+            font-size: 12px;
+            color: var(--frost-cyan);
+            font-weight: 600;
+        }
+
+        .api-status {
+            text-align: center;
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        /* Таблица лидеров */
+        .lb-box {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .lb-head {
+            font-family: 'Oswald', sans-serif;
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #bae6fd;
+        }
+
+        .lb-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+            padding: 5px 9px;
+            font-size: 12px;
+        }
+
+        .lb-item.current-user {
+            background: rgba(56, 189, 248, 0.18);
+            border: 1px solid rgba(103, 232, 249, 0.5);
+            font-weight: 700;
+        }
+
+        .lb-pos {
+            width: 26px;
+            font-family: 'Oswald', sans-serif;
+            font-weight: 700;
+            color: var(--festive-gold);
+        }
+
+        .lb-user {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            padding-right: 8px;
+        }
+
+        .lb-val {
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 14.5px;
+            color: #fff;
+        }
+
+        @keyframes urgentBlink {
+            from { opacity: 1; }
+            to { opacity: 0.5; }
+        }
+
+        @media (max-height: 520px) and (orientation: landscape) {
+            .tactical-card {
+                max-width: 640px;
+                padding: 8px 12px;
+                gap: 6px;
+            }
+            .game-title { font-size: 20px; }
+            .game-desc { display: none; }
+            .btn-pubg { padding: 9px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Ледяной тактический HUD сверху -->
+    <div id="hud">
+        <div class="hud-bar">
+            <div class="hud-player">
+                <div class="hud-avatar">
+                    <!-- Зимний шлем 3-го уровня (бело-голубой камуфляж) -->
+                    <svg width="26" height="26" viewBox="0 0 36 36" fill="none">
+                        <path d="M8 17C8 10.5 12.5 6 18 6C23.5 6 28 10.5 28 17V25C28 27.5 26 29 23.5 29H12.5C10 29 8 27.5 8 25V17Z" fill="#e0f2fe" stroke="#0c4a6e" stroke-width="2"/>
+                        <path d="M10 16H26V24H10V16Z" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
+                        <rect x="12" y="18.5" width="12" height="3" rx="1" fill="#082f49" stroke="#38bdf8" stroke-width="0.9"/>
+                        <path d="M14 7H22V13H14V7Z" fill="#7dd3fc"/>
+                    </svg>
+                </div>
+                <div class="hud-player-info">
+                    <div id="hudNick" class="hud-nick">VIKENDI_PRO</div>
+                    <div id="hudScore" class="hud-score">0</div>
+                </div>
+            </div>
+
+            <div class="hud-timer-box">
+                <div id="hudTimer" class="hud-timer">0:45</div>
+            </div>
+
+            <div class="hud-helmets" id="hudLives">
+                <!-- 3 зимних шлема 3-го уровня (бело-синий снежный камуфляж) -->
+                <svg class="life-helmet" viewBox="0 0 36 36" fill="none">
+                    <path d="M7 17C7 10 12 5.5 18 5.5C24 5.5 29 10 29 17V25.5C29 28 27 29.5 24 29.5H12C9 29.5 7 28 7 25.5V17Z" fill="#e0f2fe" stroke="#0c4a6e" stroke-width="2"/>
+                    <path d="M9.5 16H26.5V24.5H9.5V16Z" fill="#bae6fd" stroke="#0284c7" stroke-width="1.3"/>
+                    <rect x="12" y="18.5" width="12" height="3" rx="1" fill="#082f49" stroke="#38bdf8" stroke-width="0.9"/>
+                </svg>
+                <svg class="life-helmet" viewBox="0 0 36 36" fill="none">
+                    <path d="M7 17C7 10 12 5.5 18 5.5C24 5.5 29 10 29 17V25.5C29 28 27 29.5 24 29.5H12C9 29.5 7 28 7 25.5V17Z" fill="#e0f2fe" stroke="#0c4a6e" stroke-width="2"/>
+                    <path d="M9.5 16H26.5V24.5H9.5V16Z" fill="#bae6fd" stroke="#0284c7" stroke-width="1.3"/>
+                    <rect x="12" y="18.5" width="12" height="3" rx="1" fill="#082f49" stroke="#38bdf8" stroke-width="0.9"/>
+                </svg>
+                <svg class="life-helmet" viewBox="0 0 36 36" fill="none">
+                    <path d="M7 17C7 10 12 5.5 18 5.5C24 5.5 29 10 29 17V25.5C29 28 27 29.5 24 29.5H12C9 29.5 7 28 7 25.5V17Z" fill="#e0f2fe" stroke="#0c4a6e" stroke-width="2"/>
+                    <path d="M9.5 16H26.5V24.5H9.5V16Z" fill="#bae6fd" stroke="#0284c7" stroke-width="1.3"/>
+                    <rect x="12" y="18.5" width="12" height="3" rx="1" fill="#082f49" stroke="#38bdf8" stroke-width="0.9"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="hud-subrow">
+            <div id="comboBanner" class="combo-banner">COMBO x1.5</div>
+        </div>
+    </div>
+
+    <!-- Стартовый экран -->
+    <div id="startScreen" class="overlay">
+        <div class="tactical-card">
+            <div class="badge-top">❄ Vikendi • Frost Festival</div>
+            <h1 class="game-title">НОВОГОДНИЙ <span>АИРДРОП</span></h1>
+            <p class="game-desc">Двигай праздничный ящик снабжения влево и вправо, лови зимний лут за 45 секунд и уворачивайся от гранат-хлопушек и Frost Zone!</p>
+
+            <div class="player-strip">
+                <span>Позывной бойца:</span>
+                <strong id="startPlayerName">Игрок</strong>
+            </div>
+
+            <!-- Сводка зимнего лута и опасностей с превью из Canvas -->
+            <div class="rules-split">
+                <div class="rules-col good">
+                    <div class="rules-header">Зимний лут (+очки)</div>
+                    <div class="rule-entry">
+                        <canvas data-preview="pan" width="48" height="48"></canvas>
+                        <div class="rule-meta">
+                            <span class="rule-name">Ледяная сковорода</span>
+                            <span class="rule-val">+10 очков</span>
+                        </div>
+                    </div>
+                    <div class="rule-entry">
+                        <canvas data-preview="gift" width="48" height="48"></canvas>
+                        <div class="rule-meta">
+                            <span class="rule-name">Подарок-аптечка</span>
+                            <span class="rule-val">+15 очков</span>
+                        </div>
+                    </div>
+                    <div class="rule-entry">
+                        <canvas data-preview="helmet" width="48" height="48"></canvas>
+                        <div class="rule-meta">
+                            <span class="rule-name">Зимний шлем 3 ур.</span>
+                            <span class="rule-val">+25 очков</span>
+                        </div>
+                    </div>
+                    <div class="rule-entry">
+                        <canvas data-preview="awm" width="48" height="48"></canvas>
+                        <div class="rule-meta">
+                            <span class="rule-name">Ледяная AWM</span>
+                            <span class="rule-val">+40 очков</span>
+                        </div>
+                    </div>
+                    <div class="rule-entry">
+                        <canvas data-preview="cup" width="48" height="48"></canvas>
+                        <div class="rule-meta">
+                            <span class="rule-name">Новогодний кубок</span>
+                            <span class="rule-val">+60 очков</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rules-col bad">
+                    <div class="rules-header">Опасность (-1 жизнь)</div>
+                    <div class="rule-entry">
+                        <canvas data-preview="grenade" width="48" height="48"></canvas>
+                        <div class="rule-meta">
+                            <span class="rule-name">Граната в гирлянде</span>
+                            <span class="rule-val">-1 шлем</span>
+                        </div>
+                    </div>
+                    <div class="rule-entry">
+                        <canvas data-preview="frostzone" width="48" height="48"></canvas>
+                        <div class="rule-meta">
+                            <span class="rule-name">FROST / RED ZONE</span>
+                            <span class="rule-val">-1 шлем</span>
+                        </div>
+                    </div>
+                    <div class="bad-note">
+                        Взрыв отнимает 1 зимний шлем, сбрасывает COMBO и сотрясает экран. Серия из 5+ предметов даёт x1.5, из 10+ — x2.0!
+                    </div>
+                </div>
+            </div>
+
+            <div class="attempts-box">
+                <span>Попыток на сегодня:</span>
+                <span id="attemptsCounter" class="attempts-val">3 / 3</span>
+            </div>
+
+            <button id="startBtn" class="btn-pubg">В ЗИМНИЙ БОЙ</button>
+        </div>
+    </div>
+
+    <!-- Экран завершения матча -->
+    <div id="gameOverScreen" class="overlay hidden">
+        <div class="tactical-card">
+            <div id="endReasonBadge" class="badge-top">❄ Вылазка завершена</div>
+            <h2 class="game-title" style="font-size: 23px;">ИТОГИ <span>FROST FESTIVAL</span></h2>
+
+            <div class="summary-panel">
+                <div class="summary-label">Праздничный счёт за раунд</div>
+                <div id="finalScoreVal" class="summary-score">0</div>
+                <div id="bestRecordVal" class="summary-record">Личный рекорд: 0</div>
+            </div>
+
+            <div id="apiSyncText" class="api-status">Синхронизация с таблицей лидеров...</div>
+
+            <div class="lb-box">
+                <div class="lb-head">🏆 Новогодняя таблица лидеров</div>
+                <div id="leaderboardContainer"></div>
+            </div>
+
+            <button id="playAgainBtn" class="btn-pubg">ИГРАТЬ ЕЩЁ</button>
+            <button id="shareScoreBtn" class="btn-tactical-sec">ПОДЕЛИТЬСЯ РЕЗУЛЬТАТОМ</button>
+        </div>
+    </div>
+
+    <!-- Маленькая незаметная кнопка разработчика для сброса дневного лимита -->
+    <button id="resetAttemptsBtn" class="dev-reset-btn" title="Сброс попыток (тест)">↻ сброс</button>
+</div>
+
+<script>
+(() => {
+    // =========================================================
+    // 1. TELEGRAM WEB APP ИНТЕГРАЦИЯ
+    // =========================================================
+    const tg = window.Telegram?.WebApp;
+    let tgUser = {
+        id: 0,
+        first_name: 'VIKENDI_PRO',
+        username: ''
+    };
+
+    if (tg) {
+        try {
+            tg.ready();
+            tg.expand();
+            if (tg.setHeaderColor) tg.setHeaderColor('#071220');
+            if (tg.setBackgroundColor) tg.setBackgroundColor('#071220');
+            if (tg.initDataUnsafe?.user) {
+                tgUser = {
+                    id: tg.initDataUnsafe.user.id,
+                    first_name: tg.initDataUnsafe.user.first_name || 'Боец',
+                    username: tg.initDataUnsafe.user.username || ''
+                };
+            }
+        } catch (e) {
+            console.warn('Telegram WebApp SDK warning:', e);
+        }
+    }
+
+    const playerNick = tgUser.username ? `@${tgUser.username}` : tgUser.first_name;
+    document.getElementById('hudNick').textContent = playerNick;
+    document.getElementById('startPlayerName').textContent = tgUser.username
+        ? `${tgUser.first_name} (@${tgUser.username})`
+        : tgUser.first_name;
+
+    function haptic(kind, style = 'medium') {
+        try {
+            if (!tg?.HapticFeedback) return;
+            if (kind === 'impact') tg.HapticFeedback.impactOccurred(style);
+            if (kind === 'notification') tg.HapticFeedback.notificationOccurred(style);
+        } catch (_) {}
+    }
+
+    // =========================================================
+    // 2. ДНЕВНЫЕ ПОПЫТКИ (localStorage) И ХУК submitScoreToBackend
+    // =========================================================
+    const DAILY_LIMIT = 3;
+    const STORAGE_KEY = 'pubg_frost_festival_catcher_v1';
+
+    function getTodayDateStr() {
+        return new Date().toISOString().slice(0, 10);
+    }
+
+    function readUserState() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return { date: getTodayDateStr(), attemptsLeft: DAILY_LIMIT, bestScore: 0 };
+            const data = JSON.parse(raw);
+            if (data.date !== getTodayDateStr()) {
+                return { date: getTodayDateStr(), attemptsLeft: DAILY_LIMIT, bestScore: data.bestScore || 0 };
+            }
+            return {
+                date: data.date,
+                attemptsLeft: typeof data.attemptsLeft === 'number' ? data.attemptsLeft : DAILY_LIMIT,
+                bestScore: data.bestScore || 0
+            };
+        } catch {
+            return { date: getTodayDateStr(), attemptsLeft: DAILY_LIMIT, bestScore: 0 };
+        }
+    }
+
+    function writeUserState(st) {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+        } catch (_) {}
+    }
+
+    let userState = readUserState();
+
+    // Хук отправки счёта на бэкенд с проверкой Telegram.WebApp.initData
+    async function submitScoreToBackend(finalScore) {
+        const statusEl = document.getElementById('apiSyncText');
+        statusEl.textContent = 'Отправка результата на сервер...';
+
+        try {
+            const postResp = await fetch('/api/score', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    score: finalScore,
+                    initData: tg?.initData || '',
+                    user: tgUser
+                })
+            });
+
+            if (!postResp.ok) throw new Error('POST /api/score failed');
+
+            const lbResp = await fetch('/api/leaderboard');
+            if (!lbResp.ok) throw new Error('GET /api/leaderboard failed');
+            const lbData = await lbResp.json();
+
+            statusEl.textContent = 'Результат подтверждён сервером ✓';
+            if (Array.isArray(lbData?.leaderboard)) {
+                return lbData.leaderboard;
+            }
+            return null;
+        } catch {
+            statusEl.textContent = 'Локальный режим: рекорд сохранён на устройстве';
+            return null;
+        }
+    }
+
+    // =========================================================
+    // 3. ВЕКТОРНАЯ ОТРИСОВКА НОВОГОДНИХ ПРЕДМЕТОВ PUBG НА CANVAS
+    // =========================================================
+    function drawItemSprite(ctx, typeId, size) {
+        ctx.save();
+        const s = size;
+
+        if (typeId === 'pan') {
+            // Сковорода в ледяном / новогоднем окрасе
+            ctx.rotate(-0.45);
+            // Ручка с красно-белой новогодней обмоткой
+            ctx.fillStyle = '#0f2942';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.roundRect(s * 0.18, -s * 0.08, s * 0.56, s * 0.16, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            // Праздничные полоски на ручке
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(s * 0.30, -s * 0.06, s * 0.07, s * 0.12);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(s * 0.42, -s * 0.06, s * 0.07, s * 0.12);
+
+            // Чаша сковороды (морозный металлик)
+            const panGrad = ctx.createRadialGradient(-s * 0.16, -s * 0.08, s * 0.05, -s * 0.14, 0, s * 0.42);
+            panGrad.addColorStop(0, '#bae6fd');
+            panGrad.addColorStop(0.55, '#0284c7');
+            panGrad.addColorStop(1, '#0c4a6e');
+            ctx.fillStyle = panGrad;
+            ctx.beginPath();
+            ctx.arc(-s * 0.14, 0, s * 0.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = '#e0f2fe';
+            ctx.stroke();
+
+            // Снежинка по центру сковороды
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.6;
+            for (let k = 0; k < 3; k++) {
+                ctx.save();
+                ctx.translate(-s * 0.14, 0);
+                ctx.rotate((Math.PI / 3) * k);
+                ctx.beginPath();
+                ctx.moveTo(-s * 0.16, 0);
+                ctx.lineTo(s * 0.16, 0);
+                ctx.stroke();
+                ctx.restore();
+            }
+        } else if (typeId === 'gift') {
+            // Новогодний подарок / праздничная аптечка
+            const w = s * 0.84;
+            const h = s * 0.72;
+
+            // Корпус коробки (ярко-красный)
+            const giftGrad = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+            giftGrad.addColorStop(0, '#ef4444');
+            giftGrad.addColorStop(1, '#991b1b');
+            ctx.fillStyle = giftGrad;
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.roundRect(-w / 2, -h * 0.34, w, h * 0.84, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            // Крышка подарка
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.roundRect(-w * 0.54, -h * 0.5, w * 1.08, h * 0.22, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            // Золотая подарочная лента
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillRect(-w * 0.11, -h * 0.5, w * 0.22, h);
+            ctx.fillRect(-w / 2, -h * 0.04, w, h * 0.2);
+
+            // Бант сверху
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.ellipse(-w * 0.16, -h * 0.58, w * 0.14, h * 0.09, -0.3, 0, Math.PI * 2);
+            ctx.ellipse(w * 0.16, -h * 0.58, w * 0.14, h * 0.09, 0.3, 0, Math.PI * 2);
+            ctx.stroke();
+        } else if (typeId === 'helmet') {
+            // Зимний Шлем 3-го уровня (бело-синий снежный камуфляж)
+            const r = s * 0.44;
+            const helmGrad = ctx.createLinearGradient(-r, -r, r, r);
+            helmGrad.addColorStop(0, '#ffffff');
+            helmGrad.addColorStop(0.55, '#bae6fd');
+            helmGrad.addColorStop(1, '#38bdf8');
+            ctx.fillStyle = helmGrad;
+            ctx.strokeStyle = '#0c4a6e';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, -s * 0.04, r, Math.PI, 0, false);
+            ctx.lineTo(r, s * 0.34);
+            ctx.quadraticCurveTo(r, s * 0.44, r * 0.72, s * 0.44);
+            ctx.lineTo(-r * 0.72, s * 0.44);
+            ctx.quadraticCurveTo(-r, s * 0.44, -r, s * 0.34);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Пятна зимнего камуфляжа
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath();
+            ctx.ellipse(-r * 0.38, -s * 0.22, s * 0.11, s * 0.06, -0.4, 0, Math.PI * 2);
+            ctx.ellipse(r * 0.35, -s * 0.18, s * 0.1, s * 0.05, 0.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ледяное бронезабрало
+            ctx.fillStyle = '#e0f2fe';
+            ctx.strokeStyle = '#0369a1';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(-r * 0.84, -s * 0.04, r * 1.68, s * 0.4, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            // Визор с морозным свечением
+            ctx.fillStyle = '#082f49';
+            ctx.beginPath();
+            ctx.roundRect(-r * 0.64, s * 0.08, r * 1.28, s * 0.13, 2);
+            ctx.fill();
+            ctx.strokeStyle = '#67e8f9';
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+        } else if (typeId === 'awm') {
+            // Ледяная AWM с зимним камуфляжем и оптикой (Glacier / Vikendi)
+            ctx.rotate(-0.32);
+            // Ствол и ледяной глушитель
+            ctx.fillStyle = '#0c4a6e';
+            ctx.fillRect(s * 0.05, -s * 0.05, s * 0.68, s * 0.06);
+            ctx.fillStyle = '#7dd3fc';
+            ctx.fillRect(s * 0.56, -s * 0.065, s * 0.2, s * 0.09);
+
+            // Оптический прицел 8x
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.roundRect(-s * 0.16, -s * 0.2, s * 0.42, s * 0.1, 3);
+            ctx.fill();
+            ctx.stroke();
+            // Светящаяся морозная линза
+            ctx.fillStyle = '#67e8f9';
+            ctx.fillRect(s * 0.23, -s * 0.185, 3.5, s * 0.07);
+
+            // Бело-голубое зимнее ложе AWM
+            const awmGrad = ctx.createLinearGradient(-s * 0.68, 0, s * 0.26, 0);
+            awmGrad.addColorStop(0, '#f0f9ff');
+            awmGrad.addColorStop(0.5, '#7dd3fc');
+            awmGrad.addColorStop(1, '#0284c7');
+            ctx.fillStyle = awmGrad;
+            ctx.strokeStyle = '#082f49';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.68, -s * 0.02);
+            ctx.lineTo(s * 0.26, -s * 0.02);
+            ctx.lineTo(s * 0.22, s * 0.09);
+            ctx.lineTo(-s * 0.15, s * 0.09);
+            ctx.lineTo(-s * 0.24, s * 0.2);
+            ctx.lineTo(-s * 0.34, s * 0.2);
+            ctx.lineTo(-s * 0.32, s * 0.08);
+            ctx.lineTo(-s * 0.66, s * 0.15);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Магазин
+            ctx.fillStyle = '#0369a1';
+            ctx.fillRect(-s * 0.04, s * 0.08, s * 0.11, s * 0.14);
+        } else if (typeId === 'cup') {
+            // Золотой новогодний кубок / звезда чемпиона
+            const goldGrad = ctx.createLinearGradient(-s * 0.35, -s * 0.35, s * 0.35, s * 0.35);
+            goldGrad.addColorStop(0, '#fef9c3');
+            goldGrad.addColorStop(0.5, '#fbbf24');
+            goldGrad.addColorStop(1, '#b45309');
+
+            // Ручки кубка
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.arc(-s * 0.26, -s * 0.12, s * 0.13, Math.PI * 0.5, Math.PI * 1.5);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(s * 0.26, -s * 0.12, s * 0.13, -Math.PI * 0.5, Math.PI * 0.5);
+            ctx.stroke();
+
+            // Чаша кубка
+            ctx.fillStyle = goldGrad;
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.26, -s * 0.32);
+            ctx.lineTo(s * 0.26, -s * 0.32);
+            ctx.lineTo(s * 0.16, s * 0.08);
+            ctx.lineTo(-s * 0.16, s * 0.08);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Ножка и постамент
+            ctx.fillRect(-s * 0.06, s * 0.08, s * 0.12, s * 0.18);
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.roundRect(-s * 0.24, s * 0.25, s * 0.48, s * 0.14, 3);
+            ctx.fill();
+            ctx.stroke();
+
+            // Звезда на кубке
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `bold ${Math.round(s * 0.22)}px Oswald, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('★', 0, -s * 0.12);
+        } else if (typeId === 'grenade') {
+            // Новогодняя граната-хлопушка / Ф1 в праздничной гирлянде
+            // Чека и рычаг
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(s * 0.16, -s * 0.34, s * 0.11, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = '#475569';
+            ctx.fillRect(-s * 0.1, -s * 0.44, s * 0.2, s * 0.14);
+
+            // Корпус гранаты (красно-зелёный праздничный окрас)
+            const grenGrad = ctx.createRadialGradient(-s * 0.1, -s * 0.05, s * 0.04, 0, s * 0.05, s * 0.38);
+            grenGrad.addColorStop(0, '#f87171');
+            grenGrad.addColorStop(0.65, '#b91c1c');
+            grenGrad.addColorStop(1, '#450a0a');
+
+            ctx.fillStyle = grenGrad;
+            ctx.strokeStyle = '#1f2937';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(0, s * 0.06, s * 0.31, s * 0.38, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Обмотка из светящейся гирлянды
+            ctx.strokeStyle = '#22c55e';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.27, -s * 0.06);
+            ctx.quadraticCurveTo(0, s * 0.04, s * 0.27, -s * 0.06);
+            ctx.moveTo(-s * 0.28, s * 0.16);
+            ctx.quadraticCurveTo(0, s * 0.26, s * 0.28, s * 0.16);
+            ctx.stroke();
+
+            // Лампочки гирлянды
+            const bulbs = [
+                { x: -s * 0.14, y: -s * 0.01, c: '#fde047' },
+                { x: s * 0.12, y: -s * 0.01, c: '#38bdf8' },
+                { x: 0, y: s * 0.21, c: '#fde047' }
+            ];
+            for (const b of bulbs) {
+                ctx.fillStyle = b.c;
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, s * 0.045, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        } else if (typeId === 'frostzone') {
+            // Знак FROST / RED ZONE с предупреждением
+            const w = s * 0.94;
+            const h = s * 0.74;
+
+            const zoneGrad = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+            zoneGrad.addColorStop(0, '#991b1b');
+            zoneGrad.addColorStop(1, '#1e3a8a');
+            ctx.fillStyle = zoneGrad;
+            ctx.strokeStyle = '#67e8f9';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.roundRect(-w / 2, -h / 2, w, h, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            // Треугольник тревоги
+            ctx.fillStyle = '#090d16';
+            ctx.beginPath();
+            ctx.moveTo(0, -h * 0.2);
+            ctx.lineTo(w * 0.36, h * 0.38);
+            ctx.lineTo(-w * 0.36, h * 0.38);
+            ctx.closePath();
+            ctx.fill();
+
+            // Заголовок FROST ZONE
+            ctx.fillStyle = '#e0f2fe';
+            ctx.font = `700 ${Math.max(7, Math.round(s * 0.15))}px Oswald, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('FROST ZONE', 0, -h * 0.32);
+
+            // Значок ледяной бомбы
+            ctx.fillStyle = '#ff453a';
+            ctx.beginPath();
+            ctx.ellipse(0, h * 0.18, s * 0.06, s * 0.12, 0.35, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        ctx.restore();
+    }
+
+    // Отрисовка мини-иконок на стартовом экране
+    document.querySelectorAll('canvas[data-preview]').forEach((c) => {
+        const pCtx = c.getContext('2d');
+        const id = c.getAttribute('data-preview');
+        pCtx.clearRect(0, 0, c.width, c.height);
+        pCtx.save();
+        pCtx.translate(c.width / 2, c.height / 2);
+        drawItemSprite(pCtx, id, 40);
+        pCtx.restore();
+    });
+
+    // =========================================================
+    // 4. ПАРАМЕТРЫ ЛУТА И ИГРОВОГО МИРА
+    // =========================================================
+    const LOOT_DEFS = [
+        { id: 'pan',       name: 'Ледяная сковорода', points: 10,  radius: 26, weight: 32, color: '#7dd3fc', isGood: true },
+        { id: 'gift',      name: 'Подарок-аптечка',  points: 15,  radius: 26, weight: 25, color: '#4ade80', isGood: true },
+        { id: 'helmet',    name: 'Зимний шлем 3 ур.', points: 25,  radius: 27, weight: 18, color: '#38bdf8', isGood: true },
+        { id: 'awm',       name: 'Ледяная AWM',       points: 40,  radius: 30, weight: 11, color: '#67e8f9', isGood: true },
+        { id: 'cup',       name: 'Новогодний кубок',  points: 60,  radius: 27, weight: 6,  color: '#fbbf24', isGood: true },
+        { id: 'grenade',   name: 'Граната-хлопушка',  points: -15, radius: 26, weight: 16, color: '#ff453a', isGood: false },
+        { id: 'frostzone', name: 'FROST ZONE',        points: -20, radius: 28, weight: 12, color: '#f43f5e', isGood: false }
+    ];
+
+    const WEIGHT_SUM = LOOT_DEFS.reduce((acc, item) => acc + item.weight, 0);
+
+    function chooseRandomLoot() {
+        let roll = Math.random() * WEIGHT_SUM;
+        for (const def of LOOT_DEFS) {
+            if (roll < def.weight) return def;
+            roll -= def.weight;
+        }
+        return LOOT_DEFS[0];
+    }
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let cw = 390;
+    let ch = 700;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const crate = {
+        x: 195,
+        y: 610,
+        w: 98,
+        h: 60,
+        targetX: 195,
+        tilt: 0
+    };
+
+    function handleResize() {
+        const rect = canvas.getBoundingClientRect();
+        cw = rect.width || window.innerWidth;
+        ch = rect.height || window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(cw * dpr);
+        canvas.height = Math.floor(ch * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        crate.y = ch - 76;
+        const minX = crate.w / 2 + 10;
+        const maxX = cw - crate.w / 2 - 10;
+        crate.x = Math.max(minX, Math.min(maxX, crate.x));
+        crate.targetX = Math.max(minX, Math.min(maxX, crate.targetX));
+    }
+
+    window.addEventListener('resize', handleResize);
+
+    // Звёзды ночного неба и плавный снегопад на фоне
+    const stars = Array.from({ length: 45 }, () => ({
+        x: Math.random(),
+        y: Math.random() * 0.55,
+        r: 0.7 + Math.random() * 1.4,
+        phase: Math.random() * Math.PI * 2
+    }));
+
+    const snowflakes = Array.from({ length: 65 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 1.2 + Math.random() * 2.6,
+        vy: 0.045 + Math.random() * 0.075,
+        swayAmp: 0.008 + Math.random() * 0.015,
+        swaySpeed: 1.2 + Math.random() * 1.8,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.35 + Math.random() * 0.55
+    }));
+
+    const beaconParticles = [];
+    const fallingItems = [];
+    const burstParticles = [];
+    const popTexts = [];
+
+    const MATCH_DURATION = 45;
+    let activeGame = false;
+    let score = 0;
+    let lives = 3;
+    let comboCount = 0;
+    let remainingTime = MATCH_DURATION;
+    let totalTime = 0;
+    let prevTime = 0;
+    let spawnCooldown = 0;
+    let beaconCooldown = 0;
+    let screenShake = 0;
+    let explosionFlash = 0;
+    let rafId = null;
+
+    // =========================================================
+    // 5. УПРАВЛЕНИЕ ЯЩИКОМ (ТАЧ, МЫШЬ, КЛАВИШИ)
+    // =========================================================
+    let dragging = false;
+    const keys = { left: false, right: false };
+
+    function setCrateTargetByClientX(clientX) {
+        const rect = canvas.getBoundingClientRect();
+        const localX = clientX - rect.left;
+        const margin = crate.w / 2 + 8;
+        crate.targetX = Math.max(margin, Math.min(cw - margin, localX));
+    }
+
+    canvas.addEventListener('touchstart', (e) => {
+        if (!activeGame) return;
+        dragging = true;
+        if (e.touches[0]) setCrateTargetByClientX(e.touches[0].clientX);
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', (e) => {
+        if (!activeGame) return;
+        if (e.touches[0]) setCrateTargetByClientX(e.touches[0].clientX);
+    }, { passive: true });
+
+    canvas.addEventListener('touchend', () => { dragging = false; });
+
+    canvas.addEventListener('mousedown', (e) => {
+        if (!activeGame) return;
+        dragging = true;
+        setCrateTargetByClientX(e.clientX);
+    });
+
+    window.addEventListener('mousemove', (e) => {
+        if (!activeGame || !dragging) return;
+        setCrateTargetByClientX(e.clientX);
+    });
+
+    window.addEventListener('mouseup', () => { dragging = false; });
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A' || e.key === 'ф' || e.key === 'Ф') keys.left = true;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D' || e.key === 'в' || e.key === 'В') keys.right = true;
+    });
+
+    window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A' || e.key === 'ф' || e.key === 'Ф') keys.left = false;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D' || e.key === 'в' || e.key === 'В') keys.right = false;
+    });
+
+    // =========================================================
+    // 6. ОТРИСОВКА ЗИМНЕГО ФОНА ВИКЕНДИ И ПРАЗДНИЧНОГО ЯЩИКА
+    // =========================================================
+    function drawPineTree(x, y, scale) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+
+        // Тёмно-хвойные ярусы ели
+        const tiers = [
+            { topY: -54, botY: -24, halfW: 14 },
+            { topY: -36, botY: -6,  halfW: 20 },
+            { topY: -18, botY: 12,  halfW: 26 }
+        ];
+        for (const t of tiers) {
+            ctx.fillStyle = '#0c2438';
+            ctx.beginPath();
+            ctx.moveTo(0, t.topY);
+            ctx.lineTo(t.halfW, t.botY);
+            ctx.lineTo(-t.halfW, t.botY);
+            ctx.closePath();
+            ctx.fill();
+
+            // Снежная шапка на ветвях
+            ctx.fillStyle = '#dbeafe';
+            ctx.beginPath();
+            ctx.moveTo(0, t.topY);
+            ctx.lineTo(t.halfW * 0.65, t.topY + (t.botY - t.topY) * 0.52);
+            ctx.lineTo(0, t.topY + (t.botY - t.topY) * 0.38);
+            ctx.lineTo(-t.halfW * 0.65, t.topY + (t.botY - t.topY) * 0.52);
+            ctx.closePath();
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+
+    function renderWinterBackground(dt) {
+        totalTime += dt;
+        const horizonY = ch * 0.63;
+
+        // Ночное арктическое небо
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+        skyGrad.addColorStop(0, '#040b16');
+        skyGrad.addColorStop(0.55, '#0b213b');
+        skyGrad.addColorStop(1, '#16395c');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, cw, horizonY);
+
+        // Мерцающие звёзды
+        for (const st of stars) {
+            const alpha = 0.35 + 0.45 * Math.sin(totalTime * 2.2 + st.phase);
+            ctx.fillStyle = `rgba(224, 242, 254, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(st.x * cw, st.y * ch, st.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Переливающееся северное сияние (Aurora Borealis)
+        ctx.save();
+        for (let band = 0; band < 2; band++) {
+            const auroraGrad = ctx.createLinearGradient(0, ch * 0.08, 0, ch * 0.42);
+            if (band === 0) {
+                auroraGrad.addColorStop(0, 'rgba(52, 211, 153, 0)');
+                auroraGrad.addColorStop(0.5, 'rgba(52, 211, 153, 0.22)');
+                auroraGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            } else {
+                auroraGrad.addColorStop(0, 'rgba(129, 140, 248, 0)');
+                auroraGrad.addColorStop(0.5, 'rgba(45, 212, 191, 0.18)');
+                auroraGrad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+            }
+            ctx.fillStyle = auroraGrad;
+            ctx.beginPath();
+            ctx.moveTo(0, ch * 0.36);
+            for (let x = 0; x <= cw; x += 24) {
+                const wave = Math.sin(x * 0.012 + totalTime * (0.9 + band * 0.4) + band) * 26;
+                ctx.lineTo(x, ch * (0.16 + band * 0.05) + wave);
+            }
+            ctx.lineTo(cw, ch * 0.44);
+            ctx.lineTo(0, ch * 0.44);
+            ctx.closePath();
+            ctx.fill();
+        }
+        ctx.restore();
+
+        // Заснеженные горы Викенди на заднем плане
+        ctx.fillStyle = '#122c49';
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY);
+        ctx.lineTo(0, horizonY - ch * 0.14);
+        ctx.lineTo(cw * 0.22, horizonY - ch * 0.25);
+        ctx.lineTo(cw * 0.45, horizonY - ch * 0.13);
+        ctx.lineTo(cw * 0.72, horizonY - ch * 0.27);
+        ctx.lineTo(cw, horizonY - ch * 0.15);
+        ctx.lineTo(cw, horizonY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Снежные вершины гор
+        ctx.fillStyle = 'rgba(224, 242, 254, 0.45)';
+        ctx.beginPath();
+        ctx.moveTo(cw * 0.22, horizonY - ch * 0.25);
+        ctx.lineTo(cw * 0.28, horizonY - ch * 0.18);
+        ctx.lineTo(cw * 0.21, horizonY - ch * 0.19);
+        ctx.lineTo(cw * 0.15, horizonY - ch * 0.17);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(cw * 0.72, horizonY - ch * 0.27);
+        ctx.lineTo(cw * 0.79, horizonY - ch * 0.19);
+        ctx.lineTo(cw * 0.71, horizonY - ch * 0.21);
+        ctx.lineTo(cw * 0.64, horizonY - ch * 0.18);
+        ctx.closePath();
+        ctx.fill();
+
+        // Силуэты заснеженных руин и замковых башен Викенди
+        ctx.fillStyle = 'rgba(11, 25, 43, 0.85)';
+        const ruins = [
+            { x: 0.14, w: 0.11, h: 0.11 },
+            { x: 0.36, w: 0.08, h: 0.15 },
+            { x: 0.63, w: 0.12, h: 0.12 }
+        ];
+        for (const r of ruins) {
+            const rx = r.x * cw;
+            const rw = r.w * cw;
+            const rh = r.h * ch;
+            ctx.fillRect(rx, horizonY - rh, rw, rh);
+            // Снежная кромка на крышах руин
+            ctx.fillStyle = '#bae6fd';
+            ctx.fillRect(rx - 1, horizonY - rh - 3, rw + 2, 4);
+            ctx.fillStyle = 'rgba(11, 25, 43, 0.85)';
+        }
+
+        // Заснеженные ели вдоль линии горизонта
+        drawPineTree(cw * 0.07, horizonY - 6, 0.95);
+        drawPineTree(cw * 0.29, horizonY - 4, 0.75);
+        drawPineTree(cw * 0.54, horizonY - 5, 0.85);
+        drawPineTree(cw * 0.84, horizonY - 6, 1.0);
+        drawPineTree(cw * 0.93, horizonY - 3, 0.75);
+
+        // Заснеженная земля с ледяной тактической сеткой
+        const groundGrad = ctx.createLinearGradient(0, horizonY, 0, ch);
+        groundGrad.addColorStop(0, '#183758');
+        groundGrad.addColorStop(0.45, '#0f243d');
+        groundGrad.addColorStop(1, '#081424');
+        ctx.fillStyle = groundGrad;
+        ctx.fillRect(0, horizonY, cw, ch - horizonY);
+
+        // Ледяная тактическая сетка на земле
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.2)';
+        ctx.lineWidth = 1;
+        const cols = 8;
+        for (let i = 0; i <= cols; i++) {
+            const topX = cw * 0.1 + (cw * 0.8 * i) / cols;
+            const botX = -cw * 0.25 + (cw * 1.5 * i) / cols;
+            ctx.beginPath();
+            ctx.moveTo(topX, horizonY);
+            ctx.lineTo(botX, ch);
+            ctx.stroke();
+        }
+        const rows = 5;
+        for (let r = 0; r <= rows; r++) {
+            const t = Math.pow(r / rows, 1.35);
+            const y = horizonY + (ch - horizonY) * t;
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(cw, y);
+            ctx.stroke();
+        }
+
+        // Плавный снегопад на фоне
+        for (const sf of snowflakes) {
+            sf.y += sf.vy * dt;
+            if (sf.y > 1) {
+                sf.y = -0.02;
+                sf.x = Math.random();
+            }
+            const sx = (sf.x + Math.sin(totalTime * sf.swaySpeed + sf.phase) * sf.swayAmp) * cw;
+            const sy = sf.y * ch;
+
+            ctx.fillStyle = `rgba(240, 249, 255, ${sf.alpha})`;
+            ctx.beginPath();
+            ctx.arc(sx, sy, sf.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    function renderFestiveAirdropCrate() {
+        // Морозно-сигнальное сияние и искры из ящика
+        for (const bp of beaconParticles) {
+            ctx.save();
+            const alpha = Math.max(0, (bp.life / bp.maxLife) * 0.55);
+            const grad = ctx.createRadialGradient(bp.x, bp.y, 2, bp.x, bp.y, bp.radius);
+            grad.addColorStop(0, `rgba(103, 232, 249, ${alpha})`);
+            grad.addColorStop(0.55, `rgba(239, 68, 68, ${alpha * 0.55})`);
+            grad.addColorStop(1, 'rgba(14, 116, 144, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(bp.x, bp.y, bp.radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // Праздничный зимний Airdrop Crate (сине-красная расцветка + золотая лента + снежная шапка)
+        ctx.save();
+        ctx.translate(crate.x, crate.y);
+        ctx.rotate(crate.tilt);
+
+        const w = crate.w;
+        const h = crate.h;
+
+        // Тень на снегу под ящиком
+        ctx.fillStyle = 'rgba(3, 10, 20, 0.65)';
+        ctx.beginPath();
+        ctx.ellipse(0, h / 2 + 6, w * 0.55, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Основной синий корпус ящика
+        const bodyGrad = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+        bodyGrad.addColorStop(0, '#1d4ed8');
+        bodyGrad.addColorStop(0.5, '#1e3a8a');
+        bodyGrad.addColorStop(1, '#172554');
+
+        ctx.fillStyle = bodyGrad;
+        ctx.strokeStyle = '#60a5fa';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.roundRect(-w / 2, -h / 2, w, h, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Красные праздничные боковые вставки
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(-w / 2 + 4, -h / 2 + 12, w - 8, h - 18);
+
+        // Золотая подарочная лента (вертикальная и горизонтальная)
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(-7, -h / 2 + 8, 14, h - 10);
+        ctx.fillRect(-w / 2 + 4, -2, w - 8, 10);
+
+        // Золотой бант сверху по центру
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(-11, -h / 2 - 4, 9, 5, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(11, -h / 2 - 4, 9, 5, 0.35, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Пушистая снежная шапка по верхним краям ящика
+        ctx.fillStyle = '#f0f9ff';
+        ctx.strokeStyle = '#bae6fd';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-w / 2 - 4, -h / 2 + 2);
+        ctx.quadraticCurveTo(-w * 0.25, -h / 2 - 5, -8, -h / 2 + 1);
+        ctx.lineTo(-8, -h / 2 + 11);
+        ctx.quadraticCurveTo(-w * 0.3, -h / 2 + 15, -w / 2 - 3, -h / 2 + 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(8, -h / 2 + 1);
+        ctx.quadraticCurveTo(w * 0.25, -h / 2 - 5, w / 2 + 4, -h / 2 + 2);
+        ctx.lineTo(w / 2 + 3, -h / 2 + 10);
+        ctx.quadraticCurveTo(w * 0.3, -h / 2 + 15, 8, -h / 2 + 11);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Трафаретная надпись FROST DROP
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 9.5px Oswald, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(0,0,0,0.8)';
+        ctx.shadowBlur = 3;
+        ctx.fillText('FROST AIRDROP', 0, h / 2 - 8);
+        ctx.shadowBlur = 0;
+
+        ctx.restore();
+    }
+
+    function renderFallingLoot() {
+        for (const item of fallingItems) {
+            ctx.save();
+            ctx.translate(item.x, item.y);
+
+            // Морозное или тревожное свечение вокруг предмета
+            const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, item.radius * 1.28);
+            aura.addColorStop(0, item.isGood ? 'rgba(103, 232, 249, 0.26)' : 'rgba(255, 69, 58, 0.36)');
+            aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = aura;
+            ctx.beginPath();
+            ctx.arc(0, 0, item.radius * 1.28, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.rotate(item.angle);
+            drawItemSprite(ctx, item.id, item.radius * 1.75);
+            ctx.restore();
+        }
+    }
+
+    function renderParticlesAndPopups() {
+        for (const p of burstParticles) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        ctx.textAlign = 'center';
+        ctx.font = '700 17px Oswald, sans-serif';
+        for (const pt of popTexts) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+            ctx.fillStyle = pt.color;
+            ctx.strokeStyle = '#040b16';
+            ctx.lineWidth = 3;
+            ctx.strokeText(pt.text, pt.x, pt.y);
+            ctx.fillText(pt.text, pt.x, pt.y);
+            ctx.restore();
+        }
+
+        if (explosionFlash > 0) {
+            ctx.fillStyle = `rgba(255, 60, 45, ${explosionFlash})`;
+            ctx.fillRect(0, 0, cw, ch);
+        }
+    }
+
+    // =========================================================
+    // 7. ИГРОВАЯ ЛОГИКА И ОБНОВЛЕНИЕ HUD
+    // =========================================================
+    function getComboMult() {
+        if (comboCount >= 10) return 2.0;
+        if (comboCount >= 5) return 1.5;
+        return 1.0;
+    }
+
+    function refreshHUD() {
+        document.getElementById('hudScore').textContent = score.toLocaleString('ru-RU');
+
+        const secs = Math.max(0, Math.ceil(remainingTime));
+        const mins = Math.floor(secs / 60);
+        const remSecs = String(secs % 60).padStart(2, '0');
+        const timerEl = document.getElementById('hudTimer');
+        timerEl.textContent = `${mins}:${remSecs}`;
+        timerEl.classList.toggle('urgent', secs <= 10);
+
+        const helmetNodes = document.querySelectorAll('#hudLives .life-helmet');
+        helmetNodes.forEach((node, idx) => {
+            node.classList.toggle('lost', idx >= lives);
+        });
+
+        const mult = getComboMult();
+        const comboEl = document.getElementById('comboBanner');
+        if (mult > 1) {
+            comboEl.textContent = `COMBO x${mult.toFixed(1)}`;
+            comboEl.classList.add('active');
+        } else {
+            comboEl.classList.remove('active');
+        }
+    }
+
+    function addFrostBurst(x, y, mainColor, count = 18) {
+        for (let i = 0; i < count; i++) {
+            const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+            const spd = 75 + Math.random() * 195;
+            burstParticles.push({
+                x,
+                y,
+                vx: Math.cos(a) * spd,
+                vy: Math.sin(a) * spd - 35,
+                size: 2.2 + Math.random() * 3.4,
+                color: i % 2 === 0 ? mainColor : '#e0f2fe',
+                life: 0.45 + Math.random() * 0.25,
+                maxLife: 0.7
+            });
+        }
+    }
+
+    function addPopText(x, y, text, color) {
+        popTexts.push({
+            x,
+            y,
+            text,
+            color,
+            life: 0.85,
+            maxLife: 0.85
+        });
+    }
+
+    function updateSimulation(dt) {
+        const elapsedRatio = 1 - remainingTime / MATCH_DURATION;
+
+        remainingTime -= dt;
+        if (remainingTime <= 0) {
+            remainingTime = 0;
+            refreshHUD();
+            finishMatch('❄ Время раунда вышло!');
+            return;
+        }
+
+        const keySpeed = 540;
+        const margin = crate.w / 2 + 8;
+        if (keys.left) crate.targetX = Math.max(margin, crate.targetX - keySpeed * dt);
+        if (keys.right) crate.targetX = Math.min(cw - margin, crate.targetX + keySpeed * dt);
+
+        const oldX = crate.x;
+        crate.x += (crate.targetX - crate.x) * Math.min(1, dt * 20);
+        crate.tilt = Math.max(-0.18, Math.min(0.18, (crate.x - oldX) * 0.014));
+
+        // Морозно-праздничное свечение из ящика
+        beaconCooldown -= dt;
+        if (beaconCooldown <= 0) {
+            beaconCooldown = 0.07;
+            beaconParticles.push({
+                x: crate.x + (Math.random() - 0.5) * 14,
+                y: crate.y - crate.h / 2 - 4,
+                vx: (Math.random() - 0.5) * 20,
+                vy: -44 - Math.random() * 28,
+                radius: 8 + Math.random() * 6,
+                life: 0.75,
+                maxLife: 0.75
+            });
+        }
+
+        for (let i = beaconParticles.length - 1; i >= 0; i--) {
+            const bp = beaconParticles[i];
+            bp.x += bp.vx * dt;
+            bp.y += bp.vy * dt;
+            bp.radius += 17 * dt;
+            bp.life -= dt;
+            if (bp.life <= 0) beaconParticles.splice(i, 1);
+        }
+
+        // Спавн падающего новогоднего лута и хлопушек
+        spawnCooldown -= dt;
+        if (spawnCooldown <= 0) {
+            const def = chooseRandomLoot();
+            const pad = 34;
+            const spawnX = pad + Math.random() * Math.max(40, cw - pad * 2);
+            const fallSpeed = 215 + elapsedRatio * 225 + Math.random() * 80;
+
+            fallingItems.push({
+                ...def,
+                x: spawnX,
+                y: -36,
+                vy: fallSpeed,
+                angle: (Math.random() - 0.5) * 0.3,
+                spin: def.id === 'frostzone' ? 0 : (Math.random() - 0.5) * 2.0
+            });
+
+            const minDelay = Math.max(0.28, 0.64 - elapsedRatio * 0.32);
+            spawnCooldown = minDelay + Math.random() * 0.22;
+        }
+
+        const catchTop = crate.y - crate.h / 2 - 8;
+        const catchBottom = crate.y + crate.h / 2;
+        const catchHalfW = crate.w / 2 + 12;
+
+        for (let i = fallingItems.length - 1; i >= 0; i--) {
+            const item = fallingItems[i];
+            item.y += item.vy * dt;
+            item.angle += item.spin * dt;
+
+            const hitX = Math.abs(item.x - crate.x) <= catchHalfW + item.radius * 0.4;
+            const hitY = item.y + item.radius * 0.55 >= catchTop && item.y - item.radius * 0.55 <= catchBottom;
+
+            if (hitX && hitY) {
+                if (item.isGood) {
+                    comboCount += 1;
+                    const mult = getComboMult();
+                    const pts = Math.round(item.points * mult);
+                    score += pts;
+
+                    const label = mult > 1 ? `x${mult} +${pts}` : `+${pts}`;
+                    addPopText(item.x, crate.y - crate.h / 2 - 14, label, item.color);
+                    addFrostBurst(item.x, crate.y - crate.h / 2, item.color, item.points >= 40 ? 24 : 14);
+                    haptic('impact', item.points >= 40 ? 'heavy' : 'light');
+                } else {
+                    comboCount = 0;
+                    lives -= 1;
+                    score = Math.max(0, score + item.points);
+                    screenShake = 0.36;
+                    explosionFlash = 0.42;
+
+                    addFrostBurst(item.x, crate.y - 10, '#ff453a', 28);
+                    addPopText(item.x, crate.y - crate.h / 2 - 18, `БАБАХ! -1 ШЛЕМ`, '#ff453a');
+                    haptic('notification', 'error');
+
+                    if (lives <= 0) {
+                        lives = 0;
+                        fallingItems.splice(i, 1);
+                        refreshHUD();
+                        finishMatch('💥 Зимняя броня пробита!');
+                        return;
+                    }
+                }
+
+                fallingItems.splice(i, 1);
+                refreshHUD();
+                continue;
+            }
+
+            if (item.y - item.radius > ch + 25) {
+                if (item.isGood && item.points >= 25) {
+                    comboCount = 0;
+                    refreshHUD();
+                }
+                fallingItems.splice(i, 1);
+            }
+        }
+
+        for (let i = burstParticles.length - 1; i >= 0; i--) {
+            const p = burstParticles[i];
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vy += 320 * dt;
+            p.life -= dt;
+            if (p.life <= 0) burstParticles.splice(i, 1);
+        }
+
+        for (let i = popTexts.length - 1; i >= 0; i--) {
+            const pt = popTexts[i];
+            pt.y -= 54 * dt;
+            pt.life -= dt;
+            if (pt.life <= 0) popTexts.splice(i, 1);
+        }
+
+        if (screenShake > 0) screenShake = Math.max(0, screenShake - dt);
+        if (explosionFlash > 0) explosionFlash = Math.max(0, explosionFlash - dt * 1.5);
+    }
+
+    function loop(now) {
+        if (!activeGame) return;
+        const dt = Math.min(0.05, (now - prevTime) / 1000 || 0.016);
+        prevTime = now;
+
+        updateSimulation(dt);
+
+        ctx.save();
+        if (screenShake > 0) {
+            const power = screenShake * 26;
+            ctx.translate((Math.random() - 0.5) * power, (Math.random() - 0.5) * power);
+        }
+
+        renderWinterBackground(dt);
+        renderFallingLoot();
+        renderFestiveAirdropCrate();
+        renderParticlesAndPopups();
+        ctx.restore();
+
+        if (activeGame) {
+            rafId = requestAnimationFrame(loop);
+        }
+    }
+
+    // =========================================================
+    // 8. ЗАПУСК И ЗАВЕРШЕНИЕ МАТЧА
+    // =========================================================
+    function updateStartScreen() {
+        document.getElementById('attemptsCounter').textContent = `${userState.attemptsLeft} / ${DAILY_LIMIT}`;
+        const btn = document.getElementById('startBtn');
+        if (userState.attemptsLeft <= 0) {
+            btn.disabled = true;
+            btn.textContent = 'ПОПЫТКИ НА СЕГОДНЯ ИСЧЕРПАНЫ';
+        } else {
+            btn.disabled = false;
+            btn.textContent = 'В ЗИМНИЙ БОЙ';
+        }
+    }
+
+    function launchMatch() {
+        if (userState.attemptsLeft <= 0) return;
+
+        userState.attemptsLeft -= 1;
+        writeUserState(userState);
+
+        handleResize();
+        score = 0;
+        lives = 3;
+        comboCount = 0;
+        remainingTime = MATCH_DURATION;
+        spawnCooldown = 0.2;
+        beaconCooldown = 0;
+        screenShake = 0;
+        explosionFlash = 0;
+
+        fallingItems.length = 0;
+        burstParticles.length = 0;
+        popTexts.length = 0;
+        beaconParticles.length = 0;
+
+        crate.x = cw / 2;
+        crate.targetX = cw / 2;
+        crate.y = ch - 76;
+        crate.tilt = 0;
+
+        document.getElementById('startScreen').classList.add('hidden');
+        document.getElementById('gameOverScreen').classList.add('hidden');
+        document.getElementById('hud').style.display = 'flex';
+        refreshHUD();
+
+        activeGame = true;
+        prevTime = performance.now();
+        haptic('impact', 'medium');
+        rafId = requestAnimationFrame(loop);
+    }
+
+    function buildLeaderboardUI(serverRows, currentScore) {
+        let rows = serverRows;
+        if (!rows || rows.length === 0) {
+            rows = [
+                { name: 'Vikendi_Sniper', score: 940, isMe: false },
+                { name: 'FrostQueen', score: 765, isMe: false },
+                { name: 'GlacierAWM', score: 610, isMe: false },
+                { name: 'SantaClaus_77', score: 430, isMe: false },
+                { name: playerNick, score: Math.max(currentScore, userState.bestScore), isMe: true }
+            ];
+            rows.sort((a, b) => b.score - a.score);
+        }
+
+        const container = document.getElementById('leaderboardContainer');
+        container.innerHTML = '';
+
+        rows.slice(0, 5).forEach((entry, index) => {
+            const div = document.createElement('div');
+            const isCurrent = entry.isMe || (tgUser.id && entry.user_id === tgUser.id);
+            div.className = `lb-item${isCurrent ? ' current-user' : ''}`;
+            const rankStr = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `#${index + 1}`;
+            div.innerHTML = `
+                <span class="lb-pos">${rankStr}</span>
+                <span class="lb-user">${escapeHtml(entry.name || 'Боец')}</span>
+                <span class="lb-val">${Number(entry.score || 0).toLocaleString('ru-RU')}</span>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function escapeHtml(text) {
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    async function finishMatch(reason) {
+        activeGame = false;
+        if (rafId) cancelAnimationFrame(rafId);
+
+        if (score > userState.bestScore) {
+            userState.bestScore = score;
+            writeUserState(userState);
+        }
+
+        document.getElementById('hud').style.display = 'none';
+        document.getElementById('endReasonBadge').textContent = reason;
+        document.getElementById('finalScoreVal').textContent = score.toLocaleString('ru-RU');
+        document.getElementById('bestRecordVal').textContent = `Личный рекорд: ${userState.bestScore.toLocaleString('ru-RU')}`;
+
+        const againBtn = document.getElementById('playAgainBtn');
+        if (userState.attemptsLeft > 0) {
+            againBtn.disabled = false;
+            againBtn.textContent = `ИГРАТЬ ЕЩЁ (${userState.attemptsLeft} ост.)`;
+        } else {
+            againBtn.disabled = true;
+            againBtn.textContent = 'ПОПЫТКИ НА СЕГОДНЯ ЗАКОНЧИЛИСЬ';
+        }
+
+        buildLeaderboardUI(null, score);
+        document.getElementById('gameOverScreen').classList.remove('hidden');
+
+        const serverLeaderboard = await submitScoreToBackend(score);
+        if (serverLeaderboard) {
+            buildLeaderboardUI(serverLeaderboard, score);
+        }
+    }
+
+    // =========================================================
+    // 9. КНОПКИ ИНТЕРФЕЙСА
+    // =========================================================
+    document.getElementById('startBtn').addEventListener('click', launchMatch);
+    document.getElementById('playAgainBtn').addEventListener('click', launchMatch);
+
+    document.getElementById('resetAttemptsBtn').addEventListener('click', () => {
+        userState.attemptsLeft = DAILY_LIMIT;
+        writeUserState(userState);
+        updateStartScreen();
+        if (!document.getElementById('gameOverScreen').classList.contains('hidden')) {
+            const againBtn = document.getElementById('playAgainBtn');
+            againBtn.disabled = false;
+            againBtn.textContent = `ИГРАТЬ ЕЩЁ (${userState.attemptsLeft} ост.)`;
+        }
+        haptic('impact', 'light');
+    });
+
+    document.getElementById('shareScoreBtn').addEventListener('click', () => {
+        const msg = `❄️ Я набрал ${score} очков в новогоднем «Ловце Аирдропов» (Frost Festival)! Попробуй побить мой рекорд в розыгрыше 🎄🏆`;
+        if (tg?.openTelegramLink) {
+            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(msg)}`;
+            tg.openTelegramLink(shareUrl);
+        } else {
+            const ta = document.createElement('textarea');
+            ta.value = msg;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            document.getElementById('apiSyncText').textContent = 'Текст результата скопирован в буфер!';
+        }
+    });
+
+    // Первая отрисовка зимнего фона и обновление стартового экрана
+    handleResize();
+    renderWinterBackground(0.016);
+    updateStartScreen();
+})();
+</script>
+</body>
+</html>
