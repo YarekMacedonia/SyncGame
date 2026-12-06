@@ -92,7 +92,6 @@
             position: relative;
         }
 
-        /* Декоративные ледяные кристаллы по углам HUD */
         .hud-bar::before, .hud-bar::after {
             content: '❄';
             position: absolute;
@@ -103,7 +102,6 @@
         .hud-bar::before { left: 5px; }
         .hud-bar::after { right: 5px; }
 
-        /* Левая секция: зимний шлем, позывной и счёт */
         .hud-player {
             display: flex;
             align-items: center;
@@ -150,7 +148,6 @@
             text-shadow: 0 1px 6px rgba(251, 191, 36, 0.45);
         }
 
-        /* Центральная секция: ледяной таймер */
         .hud-timer-box {
             background: linear-gradient(180deg, #071322 0%, #0e2239 100%);
             border: 1.5px solid #7dd3fc;
@@ -174,7 +171,6 @@
             animation: urgentBlink 0.55s infinite alternate;
         }
 
-        /* Правая секция: 3 зимних шлема 3-го уровня как жизни */
         .hud-helmets {
             display: flex;
             justify-content: flex-end;
@@ -195,7 +191,6 @@
             transform: scale(0.85);
         }
 
-        /* Плашка комбо */
         .hud-subrow {
             display: flex;
             justify-content: flex-end;
@@ -222,7 +217,6 @@
             transform: translateX(0);
         }
 
-        /* Оверлейные экраны (Старт и Итоги) */
         .overlay {
             position: absolute;
             inset: 0;
@@ -313,7 +307,6 @@
             font-size: 13.5px;
         }
 
-        /* Сетка правил лута (Зимний лут и Опасности) */
         .rules-split {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -394,7 +387,6 @@
             border-radius: 5px;
         }
 
-        /* Попытки на день */
         .attempts-box {
             display: flex;
             justify-content: space-between;
@@ -413,7 +405,6 @@
             color: var(--festive-gold);
         }
 
-        /* Праздничная кнопка старта PUBG Frost Festival */
         .btn-pubg {
             width: 100%;
             border: none;
@@ -460,28 +451,6 @@
             background: rgba(56, 189, 248, 0.2);
         }
 
-        /* Незаметная кнопка сброса попыток для разработчика внизу экрана */
-        .dev-reset-btn {
-            position: absolute;
-            bottom: calc(6px + env(safe-area-inset-bottom));
-            right: 10px;
-            background: transparent;
-            border: 1px solid rgba(148, 163, 184, 0.18);
-            color: rgba(148, 163, 184, 0.38);
-            font-size: 10px;
-            padding: 2px 7px;
-            border-radius: 4px;
-            cursor: pointer;
-            z-index: 30;
-            transition: color 0.2s, border-color 0.2s;
-        }
-
-        .dev-reset-btn:hover, .dev-reset-btn:active {
-            color: #bae6fd;
-            border-color: rgba(125, 211, 252, 0.5);
-        }
-
-        /* Экран завершения */
         .summary-panel {
             background: rgba(5, 14, 26, 0.78);
             border: 1px solid rgba(103, 232, 249, 0.32);
@@ -516,9 +485,9 @@
             text-align: center;
             font-size: 11px;
             color: #94a3b8;
+            line-height: 1.35;
         }
 
-        /* Таблица лидеров */
         .lb-box {
             display: flex;
             flex-direction: column;
@@ -539,7 +508,7 @@
             justify-content: space-between;
             background: rgba(255, 255, 255, 0.05);
             border-radius: 5px;
-            padding: 5px 9px;
+            padding: 6px 9px;
             font-size: 12px;
         }
 
@@ -547,13 +516,6 @@
             background: rgba(56, 189, 248, 0.18);
             border: 1px solid rgba(103, 232, 249, 0.5);
             font-weight: 700;
-        }
-
-        .lb-pos {
-            width: 26px;
-            font-family: 'Oswald', sans-serif;
-            font-weight: 700;
-            color: var(--festive-gold);
         }
 
         .lb-user {
@@ -597,7 +559,6 @@
         <div class="hud-bar">
             <div class="hud-player">
                 <div class="hud-avatar">
-                    <!-- Зимний шлем 3-го уровня (бело-голубой камуфляж) -->
                     <svg width="26" height="26" viewBox="0 0 36 36" fill="none">
                         <path d="M8 17C8 10.5 12.5 6 18 6C23.5 6 28 10.5 28 17V25C28 27.5 26 29 23.5 29H12.5C10 29 8 27.5 8 25V17Z" fill="#e0f2fe" stroke="#0c4a6e" stroke-width="2"/>
                         <path d="M10 16H26V24H10V16Z" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
@@ -606,7 +567,7 @@
                     </svg>
                 </div>
                 <div class="hud-player-info">
-                    <div id="hudNick" class="hud-nick">VIKENDI_PRO</div>
+                    <div id="hudNick" class="hud-nick">БОЕЦ</div>
                     <div id="hudScore" class="hud-score">0</div>
                 </div>
             </div>
@@ -616,7 +577,6 @@
             </div>
 
             <div class="hud-helmets" id="hudLives">
-                <!-- 3 зимних шлема 3-го уровня (бело-синий снежный камуфляж) -->
                 <svg class="life-helmet" viewBox="0 0 36 36" fill="none">
                     <path d="M7 17C7 10 12 5.5 18 5.5C24 5.5 29 10 29 17V25.5C29 28 27 29.5 24 29.5H12C9 29.5 7 28 7 25.5V17Z" fill="#e0f2fe" stroke="#0c4a6e" stroke-width="2"/>
                     <path d="M9.5 16H26.5V24.5H9.5V16Z" fill="#bae6fd" stroke="#0284c7" stroke-width="1.3"/>
@@ -648,11 +608,10 @@
             <p class="game-desc">Двигай праздничный ящик снабжения влево и вправо, лови зимний лут за 45 секунд и уворачивайся от гранат-хлопушек и Frost Zone!</p>
 
             <div class="player-strip">
-                <span>Позывной бойца:</span>
-                <strong id="startPlayerName">Игрок</strong>
+                <span>Профиль Telegram:</span>
+                <strong id="startPlayerName">Боец</strong>
             </div>
 
-            <!-- Сводка зимнего лута и опасностей с превью из Canvas -->
             <div class="rules-split">
                 <div class="rules-col good">
                     <div class="rules-header">Зимний лут (+очки)</div>
@@ -716,7 +675,7 @@
             </div>
 
             <div class="attempts-box">
-                <span>Попыток на сегодня:</span>
+                <span>Попыток на сессию:</span>
                 <span id="attemptsCounter" class="attempts-val">3 / 3</span>
             </div>
 
@@ -736,20 +695,17 @@
                 <div id="bestRecordVal" class="summary-record">Личный рекорд: 0</div>
             </div>
 
-            <div id="apiSyncText" class="api-status">Синхронизация с таблицей лидеров...</div>
+            <div id="apiSyncText" class="api-status">Отправка результата в бота...</div>
 
             <div class="lb-box">
-                <div class="lb-head">🏆 Новогодняя таблица лидеров</div>
+                <div class="lb-head">🏆 Общий топ-5 — в боте (/top)</div>
                 <div id="leaderboardContainer"></div>
             </div>
 
-            <button id="playAgainBtn" class="btn-pubg">ИГРАТЬ ЕЩЁ</button>
+            <button id="sendToBotBtn" class="btn-pubg">ЗАСЧИТАТЬ В БОТЕ</button>
             <button id="shareScoreBtn" class="btn-tactical-sec">ПОДЕЛИТЬСЯ РЕЗУЛЬТАТОМ</button>
         </div>
     </div>
-
-    <!-- Маленькая незаметная кнопка разработчика для сброса дневного лимита -->
-    <button id="resetAttemptsBtn" class="dev-reset-btn" title="Сброс попыток (тест)">↻ сброс</button>
 </div>
 
 <script>
@@ -760,7 +716,7 @@
     const tg = window.Telegram?.WebApp;
     let tgUser = {
         id: 0,
-        first_name: 'VIKENDI_PRO',
+        first_name: 'Боец',
         username: ''
     };
 
@@ -797,30 +753,24 @@
     }
 
     // =========================================================
-    // 2. ДНЕВНЫЕ ПОПЫТКИ (localStorage) И ХУК submitScoreToBackend
+    // 2. ПОПЫТКИ И ОТПРАВКА РЕЗУЛЬТАТА В БОТА ЧЕРЕЗ sendData
     // =========================================================
     const DAILY_LIMIT = 3;
-    const STORAGE_KEY = 'pubg_frost_festival_catcher_v1';
-
-    function getTodayDateStr() {
-        return new Date().toISOString().slice(0, 10);
-    }
+    const STORAGE_KEY = 'pubg_frost_festival_catcher_v2';
+    let lastMatchScore = 0;
+    let scoreSentToBot = false;
 
     function readUserState() {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) return { date: getTodayDateStr(), attemptsLeft: DAILY_LIMIT, bestScore: 0 };
+            if (!raw) return { attemptsLeft: DAILY_LIMIT, bestScore: 0 };
             const data = JSON.parse(raw);
-            if (data.date !== getTodayDateStr()) {
-                return { date: getTodayDateStr(), attemptsLeft: DAILY_LIMIT, bestScore: data.bestScore || 0 };
-            }
             return {
-                date: data.date,
                 attemptsLeft: typeof data.attemptsLeft === 'number' ? data.attemptsLeft : DAILY_LIMIT,
-                bestScore: data.bestScore || 0
+                bestScore: Number(data.bestScore) || 0
             };
         } catch {
-            return { date: getTodayDateStr(), attemptsLeft: DAILY_LIMIT, bestScore: 0 };
+            return { attemptsLeft: DAILY_LIMIT, bestScore: 0 };
         }
     }
 
@@ -832,36 +782,23 @@
 
     let userState = readUserState();
 
-    // Хук отправки счёта на бэкенд с проверкой Telegram.WebApp.initData
-    async function submitScoreToBackend(finalScore) {
+    function sendScoreToBot(finalScore) {
         const statusEl = document.getElementById('apiSyncText');
-        statusEl.textContent = 'Отправка результата на сервер...';
-
+        if (!tg || typeof tg.sendData !== 'function') {
+            statusEl.textContent = 'Открой игру через кнопку бота в Telegram, чтобы засчитать очки.';
+            return false;
+        }
         try {
-            const postResp = await fetch('/api/score', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    score: finalScore,
-                    initData: tg?.initData || '',
-                    user: tgUser
-                })
-            });
-
-            if (!postResp.ok) throw new Error('POST /api/score failed');
-
-            const lbResp = await fetch('/api/leaderboard');
-            if (!lbResp.ok) throw new Error('GET /api/leaderboard failed');
-            const lbData = await lbResp.json();
-
-            statusEl.textContent = 'Результат подтверждён сервером ✓';
-            if (Array.isArray(lbData?.leaderboard)) {
-                return lbData.leaderboard;
-            }
-            return null;
-        } catch {
-            statusEl.textContent = 'Локальный режим: рекорд сохранён на устройстве';
-            return null;
+            tg.sendData(JSON.stringify({
+                score: Math.max(0, Math.round(finalScore)),
+                user_id: tgUser.id
+            }));
+            scoreSentToBot = true;
+            statusEl.textContent = 'Результат отправлен боту. Проверь /top и /status в чате.';
+            return true;
+        } catch (err) {
+            statusEl.textContent = 'Не удалось отправить данные в бота.';
+            return false;
         }
     }
 
@@ -873,9 +810,7 @@
         const s = size;
 
         if (typeId === 'pan') {
-            // Сковорода в ледяном / новогоднем окрасе
             ctx.rotate(-0.45);
-            // Ручка с красно-белой новогодней обмоткой
             ctx.fillStyle = '#0f2942';
             ctx.strokeStyle = '#38bdf8';
             ctx.lineWidth = 1.8;
@@ -884,13 +819,11 @@
             ctx.fill();
             ctx.stroke();
 
-            // Праздничные полоски на ручке
             ctx.fillStyle = '#ef4444';
             ctx.fillRect(s * 0.30, -s * 0.06, s * 0.07, s * 0.12);
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(s * 0.42, -s * 0.06, s * 0.07, s * 0.12);
 
-            // Чаша сковороды (морозный металлик)
             const panGrad = ctx.createRadialGradient(-s * 0.16, -s * 0.08, s * 0.05, -s * 0.14, 0, s * 0.42);
             panGrad.addColorStop(0, '#bae6fd');
             panGrad.addColorStop(0.55, '#0284c7');
@@ -903,7 +836,6 @@
             ctx.strokeStyle = '#e0f2fe';
             ctx.stroke();
 
-            // Снежинка по центру сковороды
             ctx.strokeStyle = '#ffffff';
             ctx.lineWidth = 1.6;
             for (let k = 0; k < 3; k++) {
@@ -917,11 +849,9 @@
                 ctx.restore();
             }
         } else if (typeId === 'gift') {
-            // Новогодний подарок / праздничная аптечка
             const w = s * 0.84;
             const h = s * 0.72;
 
-            // Корпус коробки (ярко-красный)
             const giftGrad = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
             giftGrad.addColorStop(0, '#ef4444');
             giftGrad.addColorStop(1, '#991b1b');
@@ -933,19 +863,16 @@
             ctx.fill();
             ctx.stroke();
 
-            // Крышка подарка
             ctx.fillStyle = '#dc2626';
             ctx.beginPath();
             ctx.roundRect(-w * 0.54, -h * 0.5, w * 1.08, h * 0.22, 4);
             ctx.fill();
             ctx.stroke();
 
-            // Золотая подарочная лента
             ctx.fillStyle = '#fbbf24';
             ctx.fillRect(-w * 0.11, -h * 0.5, w * 0.22, h);
             ctx.fillRect(-w / 2, -h * 0.04, w, h * 0.2);
 
-            // Бант сверху
             ctx.strokeStyle = '#fde047';
             ctx.lineWidth = 2.4;
             ctx.beginPath();
@@ -953,7 +880,6 @@
             ctx.ellipse(w * 0.16, -h * 0.58, w * 0.14, h * 0.09, 0.3, 0, Math.PI * 2);
             ctx.stroke();
         } else if (typeId === 'helmet') {
-            // Зимний Шлем 3-го уровня (бело-синий снежный камуфляж)
             const r = s * 0.44;
             const helmGrad = ctx.createLinearGradient(-r, -r, r, r);
             helmGrad.addColorStop(0, '#ffffff');
@@ -972,14 +898,12 @@
             ctx.fill();
             ctx.stroke();
 
-            // Пятна зимнего камуфляжа
             ctx.fillStyle = '#0284c7';
             ctx.beginPath();
             ctx.ellipse(-r * 0.38, -s * 0.22, s * 0.11, s * 0.06, -0.4, 0, Math.PI * 2);
             ctx.ellipse(r * 0.35, -s * 0.18, s * 0.1, s * 0.05, 0.5, 0, Math.PI * 2);
             ctx.fill();
 
-            // Ледяное бронезабрало
             ctx.fillStyle = '#e0f2fe';
             ctx.strokeStyle = '#0369a1';
             ctx.lineWidth = 1.5;
@@ -988,7 +912,6 @@
             ctx.fill();
             ctx.stroke();
 
-            // Визор с морозным свечением
             ctx.fillStyle = '#082f49';
             ctx.beginPath();
             ctx.roundRect(-r * 0.64, s * 0.08, r * 1.28, s * 0.13, 2);
@@ -997,15 +920,12 @@
             ctx.lineWidth = 1.1;
             ctx.stroke();
         } else if (typeId === 'awm') {
-            // Ледяная AWM с зимним камуфляжем и оптикой (Glacier / Vikendi)
             ctx.rotate(-0.32);
-            // Ствол и ледяной глушитель
             ctx.fillStyle = '#0c4a6e';
             ctx.fillRect(s * 0.05, -s * 0.05, s * 0.68, s * 0.06);
             ctx.fillStyle = '#7dd3fc';
             ctx.fillRect(s * 0.56, -s * 0.065, s * 0.2, s * 0.09);
 
-            // Оптический прицел 8x
             ctx.fillStyle = '#0f172a';
             ctx.strokeStyle = '#38bdf8';
             ctx.lineWidth = 1.3;
@@ -1013,11 +933,9 @@
             ctx.roundRect(-s * 0.16, -s * 0.2, s * 0.42, s * 0.1, 3);
             ctx.fill();
             ctx.stroke();
-            // Светящаяся морозная линза
             ctx.fillStyle = '#67e8f9';
             ctx.fillRect(s * 0.23, -s * 0.185, 3.5, s * 0.07);
 
-            // Бело-голубое зимнее ложе AWM
             const awmGrad = ctx.createLinearGradient(-s * 0.68, 0, s * 0.26, 0);
             awmGrad.addColorStop(0, '#f0f9ff');
             awmGrad.addColorStop(0.5, '#7dd3fc');
@@ -1038,17 +956,14 @@
             ctx.fill();
             ctx.stroke();
 
-            // Магазин
             ctx.fillStyle = '#0369a1';
             ctx.fillRect(-s * 0.04, s * 0.08, s * 0.11, s * 0.14);
         } else if (typeId === 'cup') {
-            // Золотой новогодний кубок / звезда чемпиона
             const goldGrad = ctx.createLinearGradient(-s * 0.35, -s * 0.35, s * 0.35, s * 0.35);
             goldGrad.addColorStop(0, '#fef9c3');
             goldGrad.addColorStop(0.5, '#fbbf24');
             goldGrad.addColorStop(1, '#b45309');
 
-            // Ручки кубка
             ctx.strokeStyle = '#f59e0b';
             ctx.lineWidth = 2.6;
             ctx.beginPath();
@@ -1058,7 +973,6 @@
             ctx.arc(s * 0.26, -s * 0.12, s * 0.13, -Math.PI * 0.5, Math.PI * 0.5);
             ctx.stroke();
 
-            // Чаша кубка
             ctx.fillStyle = goldGrad;
             ctx.strokeStyle = '#78350f';
             ctx.lineWidth = 1.8;
@@ -1071,7 +985,6 @@
             ctx.fill();
             ctx.stroke();
 
-            // Ножка и постамент
             ctx.fillRect(-s * 0.06, s * 0.08, s * 0.12, s * 0.18);
             ctx.fillStyle = '#dc2626';
             ctx.beginPath();
@@ -1079,15 +992,12 @@
             ctx.fill();
             ctx.stroke();
 
-            // Звезда на кубке
             ctx.fillStyle = '#ffffff';
             ctx.font = `bold ${Math.round(s * 0.22)}px Oswald, sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText('★', 0, -s * 0.12);
         } else if (typeId === 'grenade') {
-            // Новогодняя граната-хлопушка / Ф1 в праздничной гирлянде
-            // Чека и рычаг
             ctx.strokeStyle = '#fde047';
             ctx.lineWidth = 2.2;
             ctx.beginPath();
@@ -1097,7 +1007,6 @@
             ctx.fillStyle = '#475569';
             ctx.fillRect(-s * 0.1, -s * 0.44, s * 0.2, s * 0.14);
 
-            // Корпус гранаты (красно-зелёный праздничный окрас)
             const grenGrad = ctx.createRadialGradient(-s * 0.1, -s * 0.05, s * 0.04, 0, s * 0.05, s * 0.38);
             grenGrad.addColorStop(0, '#f87171');
             grenGrad.addColorStop(0.65, '#b91c1c');
@@ -1111,7 +1020,6 @@
             ctx.fill();
             ctx.stroke();
 
-            // Обмотка из светящейся гирлянды
             ctx.strokeStyle = '#22c55e';
             ctx.lineWidth = 2;
             ctx.beginPath();
@@ -1121,7 +1029,6 @@
             ctx.quadraticCurveTo(0, s * 0.26, s * 0.28, s * 0.16);
             ctx.stroke();
 
-            // Лампочки гирлянды
             const bulbs = [
                 { x: -s * 0.14, y: -s * 0.01, c: '#fde047' },
                 { x: s * 0.12, y: -s * 0.01, c: '#38bdf8' },
@@ -1134,7 +1041,6 @@
                 ctx.fill();
             }
         } else if (typeId === 'frostzone') {
-            // Знак FROST / RED ZONE с предупреждением
             const w = s * 0.94;
             const h = s * 0.74;
 
@@ -1149,7 +1055,6 @@
             ctx.fill();
             ctx.stroke();
 
-            // Треугольник тревоги
             ctx.fillStyle = '#090d16';
             ctx.beginPath();
             ctx.moveTo(0, -h * 0.2);
@@ -1158,14 +1063,12 @@
             ctx.closePath();
             ctx.fill();
 
-            // Заголовок FROST ZONE
             ctx.fillStyle = '#e0f2fe';
             ctx.font = `700 ${Math.max(7, Math.round(s * 0.15))}px Oswald, sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText('FROST ZONE', 0, -h * 0.32);
 
-            // Значок ледяной бомбы
             ctx.fillStyle = '#ff453a';
             ctx.beginPath();
             ctx.ellipse(0, h * 0.18, s * 0.06, s * 0.12, 0.35, 0, Math.PI * 2);
@@ -1175,7 +1078,6 @@
         ctx.restore();
     }
 
-    // Отрисовка мини-иконок на стартовом экране
     document.querySelectorAll('canvas[data-preview]').forEach((c) => {
         const pCtx = c.getContext('2d');
         const id = c.getAttribute('data-preview');
@@ -1244,7 +1146,6 @@
 
     window.addEventListener('resize', handleResize);
 
-    // Звёзды ночного неба и плавный снегопад на фоне
     const stars = Array.from({ length: 45 }, () => ({
         x: Math.random(),
         y: Math.random() * 0.55,
@@ -1339,7 +1240,6 @@
         ctx.translate(x, y);
         ctx.scale(scale, scale);
 
-        // Тёмно-хвойные ярусы ели
         const tiers = [
             { topY: -54, botY: -24, halfW: 14 },
             { topY: -36, botY: -6,  halfW: 20 },
@@ -1354,7 +1254,6 @@
             ctx.closePath();
             ctx.fill();
 
-            // Снежная шапка на ветвях
             ctx.fillStyle = '#dbeafe';
             ctx.beginPath();
             ctx.moveTo(0, t.topY);
@@ -1371,7 +1270,6 @@
         totalTime += dt;
         const horizonY = ch * 0.63;
 
-        // Ночное арктическое небо
         const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
         skyGrad.addColorStop(0, '#040b16');
         skyGrad.addColorStop(0.55, '#0b213b');
@@ -1379,7 +1277,6 @@
         ctx.fillStyle = skyGrad;
         ctx.fillRect(0, 0, cw, horizonY);
 
-        // Мерцающие звёзды
         for (const st of stars) {
             const alpha = 0.35 + 0.45 * Math.sin(totalTime * 2.2 + st.phase);
             ctx.fillStyle = `rgba(224, 242, 254, ${alpha})`;
@@ -1388,7 +1285,6 @@
             ctx.fill();
         }
 
-        // Переливающееся северное сияние (Aurora Borealis)
         ctx.save();
         for (let band = 0; band < 2; band++) {
             const auroraGrad = ctx.createLinearGradient(0, ch * 0.08, 0, ch * 0.42);
@@ -1415,7 +1311,6 @@
         }
         ctx.restore();
 
-        // Заснеженные горы Викенди на заднем плане
         ctx.fillStyle = '#122c49';
         ctx.beginPath();
         ctx.moveTo(0, horizonY);
@@ -1428,7 +1323,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Снежные вершины гор
         ctx.fillStyle = 'rgba(224, 242, 254, 0.45)';
         ctx.beginPath();
         ctx.moveTo(cw * 0.22, horizonY - ch * 0.25);
@@ -1446,7 +1340,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Силуэты заснеженных руин и замковых башен Викенди
         ctx.fillStyle = 'rgba(11, 25, 43, 0.85)';
         const ruins = [
             { x: 0.14, w: 0.11, h: 0.11 },
@@ -1458,20 +1351,17 @@
             const rw = r.w * cw;
             const rh = r.h * ch;
             ctx.fillRect(rx, horizonY - rh, rw, rh);
-            // Снежная кромка на крышах руин
             ctx.fillStyle = '#bae6fd';
             ctx.fillRect(rx - 1, horizonY - rh - 3, rw + 2, 4);
             ctx.fillStyle = 'rgba(11, 25, 43, 0.85)';
         }
 
-        // Заснеженные ели вдоль линии горизонта
         drawPineTree(cw * 0.07, horizonY - 6, 0.95);
         drawPineTree(cw * 0.29, horizonY - 4, 0.75);
         drawPineTree(cw * 0.54, horizonY - 5, 0.85);
         drawPineTree(cw * 0.84, horizonY - 6, 1.0);
         drawPineTree(cw * 0.93, horizonY - 3, 0.75);
 
-        // Заснеженная земля с ледяной тактической сеткой
         const groundGrad = ctx.createLinearGradient(0, horizonY, 0, ch);
         groundGrad.addColorStop(0, '#183758');
         groundGrad.addColorStop(0.45, '#0f243d');
@@ -1479,7 +1369,6 @@
         ctx.fillStyle = groundGrad;
         ctx.fillRect(0, horizonY, cw, ch - horizonY);
 
-        // Ледяная тактическая сетка на земле
         ctx.strokeStyle = 'rgba(125, 211, 252, 0.2)';
         ctx.lineWidth = 1;
         const cols = 8;
@@ -1501,7 +1390,6 @@
             ctx.stroke();
         }
 
-        // Плавный снегопад на фоне
         for (const sf of snowflakes) {
             sf.y += sf.vy * dt;
             if (sf.y > 1) {
@@ -1519,7 +1407,6 @@
     }
 
     function renderFestiveAirdropCrate() {
-        // Морозно-сигнальное сияние и искры из ящика
         for (const bp of beaconParticles) {
             ctx.save();
             const alpha = Math.max(0, (bp.life / bp.maxLife) * 0.55);
@@ -1534,7 +1421,6 @@
             ctx.restore();
         }
 
-        // Праздничный зимний Airdrop Crate (сине-красная расцветка + золотая лента + снежная шапка)
         ctx.save();
         ctx.translate(crate.x, crate.y);
         ctx.rotate(crate.tilt);
@@ -1542,13 +1428,11 @@
         const w = crate.w;
         const h = crate.h;
 
-        // Тень на снегу под ящиком
         ctx.fillStyle = 'rgba(3, 10, 20, 0.65)';
         ctx.beginPath();
         ctx.ellipse(0, h / 2 + 6, w * 0.55, 9, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Основной синий корпус ящика
         const bodyGrad = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
         bodyGrad.addColorStop(0, '#1d4ed8');
         bodyGrad.addColorStop(0.5, '#1e3a8a');
@@ -1562,16 +1446,13 @@
         ctx.fill();
         ctx.stroke();
 
-        // Красные праздничные боковые вставки
         ctx.fillStyle = '#dc2626';
         ctx.fillRect(-w / 2 + 4, -h / 2 + 12, w - 8, h - 18);
 
-        // Золотая подарочная лента (вертикальная и горизонтальная)
         ctx.fillStyle = '#fbbf24';
         ctx.fillRect(-7, -h / 2 + 8, 14, h - 10);
         ctx.fillRect(-w / 2 + 4, -2, w - 8, 10);
 
-        // Золотой бант сверху по центру
         ctx.strokeStyle = '#fde047';
         ctx.lineWidth = 2.6;
         ctx.beginPath();
@@ -1579,7 +1460,6 @@
         ctx.ellipse(11, -h / 2 - 4, 9, 5, 0.35, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Пушистая снежная шапка по верхним краям ящика
         ctx.fillStyle = '#f0f9ff';
         ctx.strokeStyle = '#bae6fd';
         ctx.lineWidth = 1.5;
@@ -1601,7 +1481,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // Трафаретная надпись FROST DROP
         ctx.fillStyle = '#ffffff';
         ctx.font = '700 9.5px Oswald, sans-serif';
         ctx.textAlign = 'center';
@@ -1619,7 +1498,6 @@
             ctx.save();
             ctx.translate(item.x, item.y);
 
-            // Морозное или тревожное свечение вокруг предмета
             const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, item.radius * 1.28);
             aura.addColorStop(0, item.isGood ? 'rgba(103, 232, 249, 0.26)' : 'rgba(255, 69, 58, 0.36)');
             aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
@@ -1746,7 +1624,6 @@
         crate.x += (crate.targetX - crate.x) * Math.min(1, dt * 20);
         crate.tilt = Math.max(-0.18, Math.min(0.18, (crate.x - oldX) * 0.014));
 
-        // Морозно-праздничное свечение из ящика
         beaconCooldown -= dt;
         if (beaconCooldown <= 0) {
             beaconCooldown = 0.07;
@@ -1770,7 +1647,6 @@
             if (bp.life <= 0) beaconParticles.splice(i, 1);
         }
 
-        // Спавн падающего новогоднего лута и хлопушек
         spawnCooldown -= dt;
         if (spawnCooldown <= 0) {
             const def = chooseRandomLoot();
@@ -1900,7 +1776,7 @@
         const btn = document.getElementById('startBtn');
         if (userState.attemptsLeft <= 0) {
             btn.disabled = true;
-            btn.textContent = 'ПОПЫТКИ НА СЕГОДНЯ ИСЧЕРПАНЫ';
+            btn.textContent = 'ПОПЫТКИ ИСЧЕРПАНЫ';
         } else {
             btn.disabled = false;
             btn.textContent = 'В ЗИМНИЙ БОЙ';
@@ -1922,6 +1798,7 @@
         beaconCooldown = 0;
         screenShake = 0;
         explosionFlash = 0;
+        scoreSentToBot = false;
 
         fallingItems.length = 0;
         burstParticles.length = 0;
@@ -1944,34 +1821,17 @@
         rafId = requestAnimationFrame(loop);
     }
 
-    function buildLeaderboardUI(serverRows, currentScore) {
-        let rows = serverRows;
-        if (!rows || rows.length === 0) {
-            rows = [
-                { name: 'Vikendi_Sniper', score: 940, isMe: false },
-                { name: 'FrostQueen', score: 765, isMe: false },
-                { name: 'GlacierAWM', score: 610, isMe: false },
-                { name: 'SantaClaus_77', score: 430, isMe: false },
-                { name: playerNick, score: Math.max(currentScore, userState.bestScore), isMe: true }
-            ];
-            rows.sort((a, b) => b.score - a.score);
-        }
-
+    function buildPlayerSummaryList(currentScore) {
         const container = document.getElementById('leaderboardContainer');
         container.innerHTML = '';
 
-        rows.slice(0, 5).forEach((entry, index) => {
-            const div = document.createElement('div');
-            const isCurrent = entry.isMe || (tgUser.id && entry.user_id === tgUser.id);
-            div.className = `lb-item${isCurrent ? ' current-user' : ''}`;
-            const rankStr = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `#${index + 1}`;
-            div.innerHTML = `
-                <span class="lb-pos">${rankStr}</span>
-                <span class="lb-user">${escapeHtml(entry.name || 'Боец')}</span>
-                <span class="lb-val">${Number(entry.score || 0).toLocaleString('ru-RU')}</span>
-            `;
-            container.appendChild(div);
-        });
+        const row = document.createElement('div');
+        row.className = 'lb-item current-user';
+        row.innerHTML = `
+            <span class="lb-user">${escapeHtml(playerNick)} (текущий раунд)</span>
+            <span class="lb-val">${Number(currentScore || 0).toLocaleString('ru-RU')}</span>
+        `;
+        container.appendChild(row);
     }
 
     function escapeHtml(text) {
@@ -1982,10 +1842,11 @@
             .replace(/"/g, '&quot;');
     }
 
-    async function finishMatch(reason) {
+    function finishMatch(reason) {
         activeGame = false;
         if (rafId) cancelAnimationFrame(rafId);
 
+        lastMatchScore = score;
         if (score > userState.bestScore) {
             userState.bestScore = score;
             writeUserState(userState);
@@ -1996,44 +1857,32 @@
         document.getElementById('finalScoreVal').textContent = score.toLocaleString('ru-RU');
         document.getElementById('bestRecordVal').textContent = `Личный рекорд: ${userState.bestScore.toLocaleString('ru-RU')}`;
 
-        const againBtn = document.getElementById('playAgainBtn');
-        if (userState.attemptsLeft > 0) {
-            againBtn.disabled = false;
-            againBtn.textContent = `ИГРАТЬ ЕЩЁ (${userState.attemptsLeft} ост.)`;
-        } else {
-            againBtn.disabled = true;
-            againBtn.textContent = 'ПОПЫТКИ НА СЕГОДНЯ ЗАКОНЧИЛИСЬ';
-        }
+        const sendBtn = document.getElementById('sendToBotBtn');
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'ЗАСЧИТАТЬ В БОТЕ';
 
-        buildLeaderboardUI(null, score);
+        buildPlayerSummaryList(score);
         document.getElementById('gameOverScreen').classList.remove('hidden');
 
-        const serverLeaderboard = await submitScoreToBackend(score);
-        if (serverLeaderboard) {
-            buildLeaderboardUI(serverLeaderboard, score);
-        }
+        // Автоматически отправляем очки в бота через WebApp.sendData
+        sendScoreToBot(score);
     }
 
     // =========================================================
     // 9. КНОПКИ ИНТЕРФЕЙСА
     // =========================================================
     document.getElementById('startBtn').addEventListener('click', launchMatch);
-    document.getElementById('playAgainBtn').addEventListener('click', launchMatch);
 
-    document.getElementById('resetAttemptsBtn').addEventListener('click', () => {
-        userState.attemptsLeft = DAILY_LIMIT;
-        writeUserState(userState);
-        updateStartScreen();
-        if (!document.getElementById('gameOverScreen').classList.contains('hidden')) {
-            const againBtn = document.getElementById('playAgainBtn');
-            againBtn.disabled = false;
-            againBtn.textContent = `ИГРАТЬ ЕЩЁ (${userState.attemptsLeft} ост.)`;
+    document.getElementById('sendToBotBtn').addEventListener('click', () => {
+        if (scoreSentToBot) {
+            document.getElementById('apiSyncText').textContent = 'Очки уже отправлены. Открой чат с ботом и напиши /top';
+            return;
         }
-        haptic('impact', 'light');
+        sendScoreToBot(lastMatchScore);
     });
 
     document.getElementById('shareScoreBtn').addEventListener('click', () => {
-        const msg = `❄️ Я набрал ${score} очков в новогоднем «Ловце Аирдропов» (Frost Festival)! Попробуй побить мой рекорд в розыгрыше 🎄🏆`;
+        const msg = `❄️ Я набрал ${lastMatchScore} очков в новогоднем «Ловце Аирдропов» (Frost Festival)! Попробуй побить мой рекорд в розыгрыше 🎄🏆`;
         if (tg?.openTelegramLink) {
             const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(msg)}`;
             tg.openTelegramLink(shareUrl);
@@ -2048,7 +1897,6 @@
         }
     });
 
-    // Первая отрисовка зимнего фона и обновление стартового экрана
     handleResize();
     renderWinterBackground(0.016);
     updateStartScreen();
