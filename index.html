@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Ловец Аирдропов: Frost Festival — PUBG Mini App</title>
-    <!-- Официальный SDK Telegram Mini Apps -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -62,7 +61,6 @@
             box-shadow: 0 0 55px rgba(2, 12, 27, 0.95);
         }
 
-        /* Ледяной тактический HUD в стиле PUBG Frost Festival */
         #hud {
             position: absolute;
             top: 0;
@@ -387,22 +385,17 @@
             border-radius: 5px;
         }
 
-        .attempts-box {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(4, 12, 22, 0.55);
-            border: 1px solid rgba(125, 211, 252, 0.18);
-            border-radius: 7px;
-            padding: 6px 11px;
-            font-size: 12px;
-        }
-
-        .attempts-val {
+        .no-attempts-banner {
+            text-align: center;
             font-family: 'Oswald', sans-serif;
-            font-size: 14.5px;
-            font-weight: 700;
-            color: var(--festive-gold);
+            font-size: 14px;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: #ff6b6b;
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(255, 69, 58, 0.45);
+            border-radius: 7px;
+            padding: 7px 10px;
         }
 
         .btn-pubg {
@@ -554,7 +547,6 @@
 <div id="app">
     <canvas id="gameCanvas"></canvas>
 
-    <!-- Ледяной тактический HUD сверху -->
     <div id="hud">
         <div class="hud-bar">
             <div class="hud-player">
@@ -600,7 +592,6 @@
         </div>
     </div>
 
-    <!-- Стартовый экран -->
     <div id="startScreen" class="overlay">
         <div class="tactical-card">
             <div class="badge-top">❄ Vikendi • Frost Festival</div>
@@ -674,16 +665,12 @@
                 </div>
             </div>
 
-            <div class="attempts-box">
-                <span>Попыток на сессию:</span>
-                <span id="attemptsCounter" class="attempts-val">3 / 3</span>
-            </div>
+            <div id="noAttemptsNotice" class="no-attempts-banner hidden">закончились попытки</div>
 
             <button id="startBtn" class="btn-pubg">В ЗИМНИЙ БОЙ</button>
         </div>
     </div>
 
-    <!-- Экран завершения матча -->
     <div id="gameOverScreen" class="overlay hidden">
         <div class="tactical-card">
             <div id="endReasonBadge" class="badge-top">❄ Вылазка завершена</div>
@@ -710,13 +697,14 @@
 
 <script>
 (() => {
-    // =========================================================
-    // 1. TELEGRAM WEB APP ИНТЕГРАЦИЯ
-    // =========================================================
     const tg = window.Telegram?.WebApp;
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlNick = (urlParams.get('nick') || '').trim();
+    const outOfAttemptsFlag = urlParams.get('out_of_attempts') === '1';
+
     let tgUser = {
         id: 0,
-        first_name: 'Боец',
+        first_name: urlNick || 'Боец',
         username: ''
     };
 
@@ -729,7 +717,7 @@
             if (tg.initDataUnsafe?.user) {
                 tgUser = {
                     id: tg.initDataUnsafe.user.id,
-                    first_name: tg.initDataUnsafe.user.first_name || 'Боец',
+                    first_name: tg.initDataUnsafe.user.first_name || urlNick || 'Боец',
                     username: tg.initDataUnsafe.user.username || ''
                 };
             }
@@ -752,35 +740,46 @@
         } catch (_) {}
     }
 
-    // =========================================================
-    // 2. ПОПЫТКИ И ОТПРАВКА РЕЗУЛЬТАТА В БОТА ЧЕРЕЗ sendData
-    // =========================================================
-    const DAILY_LIMIT = 3;
-    const STORAGE_KEY = 'pubg_frost_festival_catcher_v2';
+    const BEST_SCORE_KEY = 'pubg_frost_festival_best_v4';
+    const ATTEMPTS_ENDED_KEY = 'pubg_frost_festival_ended_v4';
     let lastMatchScore = 0;
     let scoreSentToBot = false;
 
-    function readUserState() {
+    function readBestScore() {
         try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) return { attemptsLeft: DAILY_LIMIT, bestScore: 0 };
-            const data = JSON.parse(raw);
-            return {
-                attemptsLeft: typeof data.attemptsLeft === 'number' ? data.attemptsLeft : DAILY_LIMIT,
-                bestScore: Number(data.bestScore) || 0
-            };
+            return Number(localStorage.getItem(BEST_SCORE_KEY)) || 0;
         } catch {
-            return { attemptsLeft: DAILY_LIMIT, bestScore: 0 };
+            return 0;
         }
     }
 
-    function writeUserState(st) {
+    function writeBestScore(val) {
         try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+            localStorage.setItem(BEST_SCORE_KEY, String(val));
         } catch (_) {}
     }
 
-    let userState = readUserState();
+    function readAttemptsEnded() {
+        if (outOfAttemptsFlag) return true;
+        try {
+            return localStorage.getItem(ATTEMPTS_ENDED_KEY) === '1';
+        } catch {
+            return false;
+        }
+    }
+
+    function setAttemptsEnded(ended) {
+        try {
+            if (ended) {
+                localStorage.setItem(ATTEMPTS_ENDED_KEY, '1');
+            } else {
+                localStorage.removeItem(ATTEMPTS_ENDED_KEY);
+            }
+        } catch (_) {}
+        updateStartScreen();
+    }
+
+    let bestScore = readBestScore();
 
     function sendScoreToBot(finalScore) {
         const statusEl = document.getElementById('apiSyncText');
@@ -802,9 +801,6 @@
         }
     }
 
-    // =========================================================
-    // 3. ВЕКТОРНАЯ ОТРИСОВКА НОВОГОДНИХ ПРЕДМЕТОВ PUBG НА CANVAS
-    // =========================================================
     function drawItemSprite(ctx, typeId, size) {
         ctx.save();
         const s = size;
@@ -1088,9 +1084,6 @@
         pCtx.restore();
     });
 
-    // =========================================================
-    // 4. ПАРАМЕТРЫ ЛУТА И ИГРОВОГО МИРА
-    // =========================================================
     const LOOT_DEFS = [
         { id: 'pan',       name: 'Ледяная сковорода', points: 10,  radius: 26, weight: 32, color: '#7dd3fc', isGood: true },
         { id: 'gift',      name: 'Подарок-аптечка',  points: 15,  radius: 26, weight: 25, color: '#4ade80', isGood: true },
@@ -1183,9 +1176,6 @@
     let explosionFlash = 0;
     let rafId = null;
 
-    // =========================================================
-    // 5. УПРАВЛЕНИЕ ЯЩИКОМ (ТАЧ, МЫШЬ, КЛАВИШИ)
-    // =========================================================
     let dragging = false;
     const keys = { left: false, right: false };
 
@@ -1232,9 +1222,6 @@
         if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D' || e.key === 'в' || e.key === 'В') keys.right = false;
     });
 
-    // =========================================================
-    // 6. ОТРИСОВКА ЗИМНЕГО ФОНА ВИКЕНДИ И ПРАЗДНИЧНОГО ЯЩИКА
-    // =========================================================
     function drawPineTree(x, y, scale) {
         ctx.save();
         ctx.translate(x, y);
@@ -1542,9 +1529,6 @@
         }
     }
 
-    // =========================================================
-    // 7. ИГРОВАЯ ЛОГИКА И ОБНОВЛЕНИЕ HUD
-    // =========================================================
     function getComboMult() {
         if (comboCount >= 10) return 2.0;
         if (comboCount >= 5) return 1.5;
@@ -1768,26 +1752,24 @@
         }
     }
 
-    // =========================================================
-    // 8. ЗАПУСК И ЗАВЕРШЕНИЕ МАТЧА
-    // =========================================================
     function updateStartScreen() {
-        document.getElementById('attemptsCounter').textContent = `${userState.attemptsLeft} / ${DAILY_LIMIT}`;
+        const ended = readAttemptsEnded();
+        const notice = document.getElementById('noAttemptsNotice');
         const btn = document.getElementById('startBtn');
-        if (userState.attemptsLeft <= 0) {
+        if (ended) {
+            notice.classList.remove('hidden');
             btn.disabled = true;
-            btn.textContent = 'ПОПЫТКИ ИСЧЕРПАНЫ';
         } else {
+            notice.classList.add('hidden');
             btn.disabled = false;
-            btn.textContent = 'В ЗИМНИЙ БОЙ';
         }
     }
 
     function launchMatch() {
-        if (userState.attemptsLeft <= 0) return;
-
-        userState.attemptsLeft -= 1;
-        writeUserState(userState);
+        if (readAttemptsEnded()) {
+            updateStartScreen();
+            return;
+        }
 
         handleResize();
         score = 0;
@@ -1847,15 +1829,15 @@
         if (rafId) cancelAnimationFrame(rafId);
 
         lastMatchScore = score;
-        if (score > userState.bestScore) {
-            userState.bestScore = score;
-            writeUserState(userState);
+        if (score > bestScore) {
+            bestScore = score;
+            writeBestScore(bestScore);
         }
 
         document.getElementById('hud').style.display = 'none';
         document.getElementById('endReasonBadge').textContent = reason;
         document.getElementById('finalScoreVal').textContent = score.toLocaleString('ru-RU');
-        document.getElementById('bestRecordVal').textContent = `Личный рекорд: ${userState.bestScore.toLocaleString('ru-RU')}`;
+        document.getElementById('bestRecordVal').textContent = `Личный рекорд: ${bestScore.toLocaleString('ru-RU')}`;
 
         const sendBtn = document.getElementById('sendToBotBtn');
         sendBtn.disabled = false;
@@ -1864,13 +1846,11 @@
         buildPlayerSummaryList(score);
         document.getElementById('gameOverScreen').classList.remove('hidden');
 
-        // Автоматически отправляем очки в бота через WebApp.sendData
         sendScoreToBot(score);
     }
 
-    // =========================================================
-    // 9. КНОПКИ ИНТЕРФЕЙСА
-    // =========================================================
+    window.setAttemptsEnded = setAttemptsEnded;
+
     document.getElementById('startBtn').addEventListener('click', launchMatch);
 
     document.getElementById('sendToBotBtn').addEventListener('click', () => {
